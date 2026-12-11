@@ -1,5 +1,5 @@
 /* K - funzionamento offline. Cambia VERSIONE a ogni aggiornamento. */
-var VERSIONE = "k-v9";
+var VERSIONE = "k-v10";
 var BASE = ["./", "./index.html", "./manifest.webmanifest", "./firebase-config.js", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 var SDK = ["app", "auth", "firestore"].map(function (n) { return "https://www.gstatic.com/firebasejs/10.12.2/firebase-" + n + ".js"; });
 self.addEventListener("install", function (e) {

@@ -327,6 +327,21 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
 .danger { border-radius: 4px !important; }
 .link.bold { color: var(--accent); }
 .sheet { border-radius: 8px 8px 0 0; background: var(--bg); }
+.sc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.sc-card { background: #fff; border: 1px solid var(--separator); border-radius: 4px; padding: 6px; text-align: center; }
+.sc-card img { width: 100%; height: 120px; object-fit: contain; background: #eef0f6; display: block; border-radius: 2px; }
+.sc-card .sc-ops { display: flex; justify-content: space-between; margin-top: 4px; }
+.sc-card .sc-ops button { flex: 1; height: 30px; font-size: 16px; color: var(--accent); }
+#sc-ed { position: fixed; inset: 0; z-index: 9999; background: #111; display: flex; flex-direction: column; }
+#sc-ed[hidden] { display: none; }
+.sc-edtop { display: flex; justify-content: space-between; align-items: center; color: #fff; padding: calc(env(safe-area-inset-top) + 10px) 12px 10px; font-weight: 600; }
+.sc-edbox { flex: 1; min-height: 0; display: grid; place-items: center; padding: 8px; touch-action: none; }
+#sc-cv { max-width: 100%; max-height: 100%; touch-action: none; }
+.sc-edbar { display: flex; gap: 8px; justify-content: center; padding: 8px 12px; }
+.sc-edbar:last-child { padding-bottom: calc(env(safe-area-inset-bottom) + 12px); }
+.sc-b { background: #2a2d3a; color: #fff; border-radius: 4px; padding: 10px 12px; font-size: 14px; }
+.sc-b.on { background: var(--accent); }
+.sc-bp { background: var(--accent); }
 .tile, .tiles > * { border-radius: 4px !important; border: 1px solid var(--separator); box-shadow: 0 1px 2px rgba(31,42,92,.05); background: #fff; }
 </style>
 </head>
@@ -335,7 +350,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   <div id="view-dashboard" hidden>
     <div class="bar"></div>
     <div class="h1row"><h1>Dashboard</h1>
-      <span style="display:flex;gap:8px"><button type="button" class="calcbtn" id="open-report" aria-label="Report"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 17v-3M12 17v-5M15 17v-2"/></svg></button><button type="button" class="calcbtn" id="open-calc" aria-label="Calcolatore"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01" stroke-width="2.4"/></svg></button></span>
+      <span style="display:flex;gap:8px"><button type="button" class="calcbtn" id="open-scan" aria-label="Scansione"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg></button><button type="button" class="calcbtn" id="open-report" aria-label="Report"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 17v-3M12 17v-5M15 17v-2"/></svg></button><button type="button" class="calcbtn" id="open-calc" aria-label="Calcolatore"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01" stroke-width="2.4"/></svg></button></span>
     </div>
     <div class="section-title" id="mese-title" style="margin-top:0;font-size:11px;padding:4px 4px 4px;text-align:right">Mese in corso</div>
     <div class="tiles">
@@ -443,6 +458,43 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     <button type="button" class="convert" id="bk-export">Esporta backup</button>
     <button type="button" class="convert back" id="bk-import">Importa backup</button>
     <input type="file" id="bk-file" accept=".json,application/json" hidden>
+  </div>
+  <div id="view-scan" hidden>
+    <div class="bar"></div>
+    <div class="h1row"><h1>Scansione</h1><button type="button" class="calcbtn" id="sc-back" aria-label="Dashboard" style="font-size:22px">&#8249;</button></div>
+    <button type="button" class="convert" id="sc-cam">Scatta foto</button>
+    <button type="button" class="convert back" id="sc-pick" style="margin-top:8px">Scegli da Foto o File</button>
+    <input type="file" id="sc-in-cam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="sc-in-pick" accept="image/*" multiple hidden>
+    <div class="section-title" id="sc-tit" hidden>Pagine</div>
+    <div id="sc-pages" class="sc-grid"></div>
+    <div id="sc-make" hidden>
+      <div class="group"><label class="field"><span>Nome</span><input id="sc-name" type="text" autocomplete="off"></label></div>
+      <button type="button" class="convert" id="sc-pdf">Crea PDF</button>
+    </div>
+    <div id="sc-res" hidden>
+      <div class="section-title">PDF pronto</div>
+      <div class="group"><div class="field" id="sc-info" style="min-height:44px"></div></div>
+      <button type="button" class="convert" id="sc-share">Condividi / Salva</button>
+      <div class="section-title">Allega a un contatto</div>
+      <div class="group"><label class="field"><span>Contatto</span><select id="sc-sel" style="flex:1;min-width:0;background:transparent;border:0;font:inherit;color:inherit"></select></label></div>
+      <button type="button" class="convert back" id="sc-att">Allega</button>
+      <button type="button" class="convert back" id="sc-new" style="margin-top:8px">Nuova scansione</button>
+    </div>
+  </div>
+  <div id="sc-ed" hidden>
+    <div class="sc-edtop"><button type="button" id="sc-ed-x" class="sc-b">Annulla</button><span>Ritaglia e migliora</span><button type="button" id="sc-ed-ok" class="sc-b sc-bp">Fatto</button></div>
+    <div class="sc-edbox" id="sc-edbox"><canvas id="sc-cv"></canvas></div>
+    <div class="sc-edbar">
+      <button type="button" class="sc-b" id="sc-rl">&#8634; Ruota</button>
+      <button type="button" class="sc-b" id="sc-rr">Ruota &#8635;</button>
+      <button type="button" class="sc-b" id="sc-full">Tutta la pagina</button>
+    </div>
+    <div class="sc-edbar" id="sc-filt">
+      <button type="button" class="sc-b" data-f="doc">Documento</button>
+      <button type="button" class="sc-b" data-f="gray">Grigi</button>
+      <button type="button" class="sc-b" data-f="col">Colore</button>
+    </div>
   </div>
   <div id="view-calcolatore" hidden>
     <div class="bar"></div>
@@ -1873,7 +1925,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     calcRata(); calcPersist();
   });
   $("cl-dur").addEventListener("input", function () { calcRata(); calcPersist(); }); $("cl-tas").addEventListener("input", function () { calcRata(); calcPersist(); });
-  var TABS = ["dashboard", "contatti", "consulenze", "pratiche", "crosselling", "calcolatore", "report"];
+  var TABS = ["dashboard", "contatti", "consulenze", "pratiche", "crosselling", "calcolatore", "report", "scan"];
   function showTab(name) {
     TABS.forEach(function (t) {
       var on = t === name;
@@ -1892,6 +1944,221 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   showTab("dashboard");
 
 
+
+  /* Scansione documenti in PDF */
+  (function () {
+    var pages = [], editing = null, cur = null, pdfBlob = null, MAXS = 2000;
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function defName() { var d = new Date(); return "Scansione " + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + "." + pad(d.getMinutes()); }
+    function fullQ() { return [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }]; }
+    function isFull(q) { return q.every(function (p, i) { var f = fullQ()[i]; return Math.abs(p.x - f.x) < 0.002 && Math.abs(p.y - f.y) < 0.002; }); }
+    function loadImg(file) {
+      return new Promise(function (res, rej) {
+        var u = URL.createObjectURL(file), im = new Image();
+        im.onload = function () {
+          var k = Math.min(1, MAXS / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c);
+        };
+        im.onerror = function () { URL.revokeObjectURL(u); rej(new Error("Immagine non leggibile")); };
+        im.src = u;
+      });
+    }
+    function rotate(c, dir) {
+      var o = document.createElement("canvas"); o.width = c.height; o.height = c.width;
+      var x = o.getContext("2d"); x.translate(o.width / 2, o.height / 2); x.rotate(dir * Math.PI / 2); x.drawImage(c, -c.width / 2, -c.height / 2);
+      return o;
+    }
+    function dist(a, b) { return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)); }
+    function warp(src, q) {
+      var W = src.width, H = src.height, P = q.map(function (p) { return { x: p.x * W, y: p.y * H }; });
+      var w = Math.round((dist(P[0], P[1]) + dist(P[3], P[2])) / 2), h = Math.round((dist(P[0], P[3]) + dist(P[1], P[2])) / 2);
+      var k = Math.min(1, MAXS / Math.max(w, h)); w = Math.max(2, Math.round(w * k)); h = Math.max(2, Math.round(h * k));
+      var out = document.createElement("canvas"); out.width = w; out.height = h;
+      var sd = src.getContext("2d").getImageData(0, 0, W, H).data, ctx = out.getContext("2d"), od = ctx.createImageData(w, h), o = od.data;
+      var x0 = P[0].x, y0 = P[0].y, x1 = P[1].x, y1 = P[1].y, x2 = P[2].x, y2 = P[2].y, x3 = P[3].x, y3 = P[3].y;
+      var dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3, a, b, c, d, e, f, g, hh;
+      if (Math.abs(dx3) < 1e-9 && Math.abs(dy3) < 1e-9) { g = 0; hh = 0; }
+      else { var den = dx1 * dy2 - dx2 * dy1; g = (dx3 * dy2 - dx2 * dy3) / den; hh = (dx1 * dy3 - dx3 * dy1) / den; }
+      a = x1 - x0 + g * x1; b = x3 - x0 + hh * x3; c = x0; d = y1 - y0 + g * y1; e = y3 - y0 + hh * y3; f = y0;
+      for (var j = 0; j < h; j++) {
+        var v = (j + 0.5) / h;
+        for (var i = 0; i < w; i++) {
+          var u = (i + 0.5) / w, z = g * u + hh * v + 1, X = (a * u + b * v + c) / z - 0.5, Y = (d * u + e * v + f) / z - 0.5;
+          var xi = Math.floor(X), yi = Math.floor(Y), fx = X - xi, fy = Y - yi;
+          if (xi < 0) { xi = 0; fx = 0; } if (yi < 0) { yi = 0; fy = 0; } if (xi >= W - 1) { xi = W - 2; fx = 1; } if (yi >= H - 1) { yi = H - 2; fy = 1; }
+          if (xi < 0 || yi < 0) continue;
+          var p = (yi * W + xi) * 4, p2 = p + 4, p3 = p + W * 4, p4 = p3 + 4, q0 = (j * w + i) * 4;
+          for (var ch = 0; ch < 3; ch++) o[q0 + ch] = (sd[p + ch] * (1 - fx) + sd[p2 + ch] * fx) * (1 - fy) + (sd[p3 + ch] * (1 - fx) + sd[p4 + ch] * fx) * fy;
+          o[q0 + 3] = 255;
+        }
+      }
+      ctx.putImageData(od, 0, 0); return out;
+    }
+    function filt(c, kind) {
+      if (kind === "col") return c;
+      var w = c.width, h = c.height, ctx = c.getContext("2d"), id = ctx.getImageData(0, 0, w, h), d = id.data, n = w * h, i;
+      var gray = new Uint8ClampedArray(n);
+      for (i = 0; i < n; i++) gray[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+      if (kind === "doc") {
+        var sm = document.createElement("canvas"); sm.width = Math.max(2, Math.ceil(w / 24)); sm.height = Math.max(2, Math.ceil(h / 24));
+        sm.getContext("2d").drawImage(c, 0, 0, sm.width, sm.height);
+        var bg = document.createElement("canvas"); bg.width = w; bg.height = h;
+        var bx = bg.getContext("2d"); bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = "high"; bx.drawImage(sm, 0, 0, w, h);
+        var bd = bx.getImageData(0, 0, w, h).data;
+        for (i = 0; i < n; i++) {
+          var bgv = Math.max(40, 0.299 * bd[i * 4] + 0.587 * bd[i * 4 + 1] + 0.114 * bd[i * 4 + 2]) * 1.06;
+          var r = gray[i] / bgv, t = (r - 0.55) / 0.38; gray[i] = t <= 0 ? 0 : t >= 1 ? 255 : t * t * (3 - 2 * t) * 255;
+        }
+      }
+      for (i = 0; i < n; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = gray[i]; }
+      ctx.putImageData(id, 0, 0); return c;
+    }
+    function build(p) {
+      var base = isFull(p.q) ? (function () { var c = document.createElement("canvas"); c.width = p.src.width; c.height = p.src.height; c.getContext("2d").drawImage(p.src, 0, 0); return c; })() : warp(p.src, p.q);
+      return filt(base, p.f);
+    }
+    function refresh(p) { p.out = build(p); var t = document.createElement("canvas"), k = 240 / Math.max(p.out.width, p.out.height); t.width = Math.max(1, Math.round(p.out.width * k)); t.height = Math.max(1, Math.round(p.out.height * k)); t.getContext("2d").drawImage(p.out, 0, 0, t.width, t.height); p.th = t.toDataURL("image/jpeg", 0.7); }
+    function list() {
+      var g = $("sc-pages"); g.textContent = "";
+      pages.forEach(function (p, i) {
+        var card = document.createElement("div"); card.className = "sc-card";
+        var im = document.createElement("img"); im.src = p.th; im.alt = "Pagina " + (i + 1); im.addEventListener("click", function () { openEd(p); });
+        var ops = document.createElement("div"); ops.className = "sc-ops";
+        [["‹", function () { if (i > 0) { pages.splice(i - 1, 0, pages.splice(i, 1)[0]); list(); } }], ["×", function () { pages.splice(i, 1); list(); resetRes(); }], ["›", function () { if (i < pages.length - 1) { pages.splice(i + 1, 0, pages.splice(i, 1)[0]); list(); } }]].forEach(function (o) {
+          var b = document.createElement("button"); b.type = "button"; b.textContent = o[0]; b.addEventListener("click", function () { o[1](); resetRes(); }); ops.appendChild(b);
+        });
+        card.appendChild(im); card.appendChild(ops); g.appendChild(card);
+      });
+      $("sc-tit").hidden = !pages.length; $("sc-make").hidden = !pages.length;
+      $("sc-pdf").textContent = "Crea PDF (" + pages.length + (pages.length === 1 ? " pagina)" : " pagine)");
+      if (pages.length && !$("sc-name").value) $("sc-name").value = defName();
+    }
+    function resetRes() { $("sc-res").hidden = true; pdfBlob = null; }
+    function addFiles(files, openFirst) {
+      var arr = Array.prototype.slice.call(files || []); if (!arr.length) return;
+      toast("Elaborazione…");
+      var chain = Promise.resolve(), firstP = null;
+      arr.forEach(function (f) {
+        chain = chain.then(function () { return loadImg(f); }).then(function (c) {
+          var p = { src: c, q: fullQ(), f: "doc" }; refresh(p); pages.push(p); if (!firstP) firstP = p; list();
+        }).catch(function () { toast("Immagine non leggibile"); });
+      });
+      chain.then(function () { resetRes(); if (openFirst && firstP) openEd(firstP); });
+    }
+    /* editor */
+    var cv, cx, drag = -1, scale = 1;
+    function drawEd() {
+      var c = cur.src; cx.clearRect(0, 0, cv.width, cv.height); cx.drawImage(c, 0, 0, cv.width, cv.height);
+      var q = cur.q.map(function (p) { return { x: p.x * cv.width, y: p.y * cv.height }; });
+      cx.fillStyle = "rgba(0,0,0,.45)"; cx.beginPath(); cx.rect(0, 0, cv.width, cv.height); cx.moveTo(q[0].x, q[0].y); for (var i = 3; i >= 0; i--) cx.lineTo(q[i].x, q[i].y); cx.closePath(); cx.fill("evenodd");
+      cx.strokeStyle = "#4ea1ff"; cx.lineWidth = Math.max(2, cv.width / 300); cx.beginPath(); cx.moveTo(q[0].x, q[0].y); for (i = 1; i < 4; i++) cx.lineTo(q[i].x, q[i].y); cx.closePath(); cx.stroke();
+      var r = Math.max(12, cv.width / 28);
+      q.forEach(function (p) { cx.fillStyle = "rgba(78,161,255,.35)"; cx.strokeStyle = "#fff"; cx.beginPath(); cx.arc(p.x, p.y, r, 0, 7); cx.fill(); cx.stroke(); });
+    }
+    function sizeEd() {
+      var box = $("sc-edbox"), bw = box.clientWidth - 16, bh = box.clientHeight - 16, c = cur.src, k = Math.min(bw / c.width, bh / c.height, 1.5);
+      cv.width = Math.max(50, Math.round(c.width * k)); cv.height = Math.max(50, Math.round(c.height * k)); cv.style.width = cv.width + "px"; cv.style.height = cv.height + "px"; drawEd();
+    }
+    function markF() { Array.prototype.forEach.call($("sc-filt").querySelectorAll("button"), function (b) { b.classList.toggle("on", b.getAttribute("data-f") === cur.f); }); }
+    function openEd(p) {
+      editing = p; cur = { src: p.src, q: p.q.map(function (x) { return { x: x.x, y: x.y }; }), f: p.f };
+      $("sc-ed").hidden = false; markF(); setTimeout(sizeEd, 30);
+    }
+    function pt(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * cv.width, y: (e.clientY - r.top) / r.height * cv.height }; }
+    function init() {
+      cv = $("sc-cv"); cx = cv.getContext("2d");
+      cv.addEventListener("pointerdown", function (e) {
+        var m = pt(e), best = -1, bd = 1e9, lim = Math.max(36, cv.width / 12);
+        cur.q.forEach(function (p, i) { var d = dist({ x: p.x * cv.width, y: p.y * cv.height }, m); if (d < bd) { bd = d; best = i; } });
+        if (bd <= lim) { drag = best; try { cv.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); }
+      });
+      cv.addEventListener("pointermove", function (e) {
+        if (drag < 0) return; var m = pt(e); cur.q[drag] = { x: Math.max(0, Math.min(1, m.x / cv.width)), y: Math.max(0, Math.min(1, m.y / cv.height)) }; drawEd(); e.preventDefault();
+      });
+      var up = function () { drag = -1; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+      $("sc-rl").addEventListener("click", function () { cur.src = rotate(cur.src, -1); cur.q = fullQ(); sizeEd(); });
+      $("sc-rr").addEventListener("click", function () { cur.src = rotate(cur.src, 1); cur.q = fullQ(); sizeEd(); });
+      $("sc-full").addEventListener("click", function () { cur.q = fullQ(); drawEd(); });
+      Array.prototype.forEach.call($("sc-filt").querySelectorAll("button"), function (b) { b.addEventListener("click", function () { cur.f = b.getAttribute("data-f"); markF(); }); });
+      $("sc-ed-x").addEventListener("click", function () { $("sc-ed").hidden = true; editing = null; });
+      $("sc-ed-ok").addEventListener("click", function () {
+        $("sc-ed-ok").textContent = "…";
+        setTimeout(function () {
+          editing.src = cur.src; editing.q = cur.q; editing.f = cur.f; refresh(editing); list(); resetRes();
+          $("sc-ed").hidden = true; editing = null; $("sc-ed-ok").textContent = "Fatto";
+        }, 30);
+      });
+      window.addEventListener("resize", function () { if (!$("sc-ed").hidden && cur) sizeEd(); });
+    }
+    /* PDF */
+    function enc(s) { var u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; }
+    function toJpeg(c) { return new Promise(function (res) { c.toBlob(function (b) { b.arrayBuffer().then(function (ab) { res(new Uint8Array(ab)); }); }, "image/jpeg", 0.82); }); }
+    function makePdf() {
+      var chunks = [], pos = 0, offs = [];
+      function put(x) { var u = typeof x === "string" ? enc(x) : x; chunks.push(u); pos += u.length; }
+      var jobs = pages.map(function (p) { return toJpeg(p.out); });
+      return Promise.all(jobs).then(function (jp) {
+        var n = pages.length, kids = [], i;
+        for (i = 0; i < n; i++) kids.push((3 + 3 * i) + " 0 R");
+        put("%PDF-1.4\n");
+        offs[1] = pos; put("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+        offs[2] = pos; put("2 0 obj\n<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + n + " >>\nendobj\n");
+        for (i = 0; i < n; i++) {
+          var o = pages[i].out, land = o.width > o.height, W = land ? 842 : 595, H = Math.round(W * o.height / o.width * 100) / 100, B = 3 + 3 * i;
+          var cont = "q " + W + " 0 0 " + H + " 0 0 cm /Im0 Do Q";
+          offs[B] = pos; put(B + " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + W + " " + H + "] /Resources << /XObject << /Im0 " + (B + 2) + " 0 R >> >> /Contents " + (B + 1) + " 0 R >>\nendobj\n");
+          offs[B + 1] = pos; put((B + 1) + " 0 obj\n<< /Length " + cont.length + " >>\nstream\n" + cont + "\nendstream\nendobj\n");
+          offs[B + 2] = pos; put((B + 2) + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + o.width + " /Height " + o.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jp[i].length + " >>\nstream\n"); put(jp[i]); put("\nendstream\nendobj\n");
+        }
+        var total = 3 + 3 * n, xr = pos, x = "xref\n0 " + total + "\n0000000000 65535 f \n";
+        for (i = 1; i < total; i++) x += ("0000000000" + offs[i]).slice(-10) + " 00000 n \n";
+        put(x + "trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + xr + "\n%%EOF\n");
+        return new Blob(chunks, { type: "application/pdf" });
+      });
+    }
+    function fname() { var n = ($("sc-name").value || defName()).trim().replace(/[\\/:*?"<>|]+/g, "-"); return n + ".pdf"; }
+    function sz(n) { return n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+    function fillSel() {
+      var s = $("sc-sel"); s.textContent = "";
+      contacts.slice().sort(function (a, b) { return sortKey(a).localeCompare(sortKey(b), "it"); }).forEach(function (c) { var o = document.createElement("option"); o.value = c.id; o.textContent = fullKey(c) || "(senza nome)"; s.appendChild(o); });
+    }
+    function wire() {
+      init();
+      $("open-scan").addEventListener("click", function () { showTab("scan"); });
+      $("sc-back").addEventListener("click", function () { showTab("dashboard"); });
+      $("sc-cam").addEventListener("click", function () { $("sc-in-cam").value = ""; $("sc-in-cam").click(); });
+      $("sc-pick").addEventListener("click", function () { $("sc-in-pick").value = ""; $("sc-in-pick").click(); });
+      $("sc-in-cam").addEventListener("change", function () { addFiles(this.files, true); });
+      $("sc-in-pick").addEventListener("change", function () { addFiles(this.files, pages.length === 0 && this.files && this.files.length === 1); });
+      $("sc-pdf").addEventListener("click", function () {
+        if (!pages.length) return; var b = $("sc-pdf"); b.textContent = "Creazione…";
+        setTimeout(function () {
+          makePdf().then(function (bl) {
+            pdfBlob = bl; $("sc-info").textContent = fname() + " · " + pages.length + (pages.length === 1 ? " pagina · " : " pagine · ") + sz(bl.size);
+            fillSel(); $("sc-res").hidden = false; list(); $("sc-res").scrollIntoView({ behavior: "smooth" });
+          }).catch(function () { toast("Creazione PDF non riuscita"); list(); });
+        }, 30);
+      });
+      $("sc-share").addEventListener("click", function () {
+        if (!pdfBlob) return; var nm = fname(), f;
+        try { f = new File([pdfBlob], nm, { type: "application/pdf" }); } catch (e) { f = null; }
+        if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: nm }).catch(function () {}); return; }
+        var u = URL.createObjectURL(pdfBlob), a = document.createElement("a"); a.href = u; a.download = nm; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 4000);
+      });
+      $("sc-att").addEventListener("click", function () {
+        var id = $("sc-sel").value, c = contacts.filter(function (x) { return x.id === id; })[0];
+        if (!pdfBlob || !c || !window.__kfiles) { toast("Nessun contatto selezionato"); return; }
+        var aid = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), nm = fname();
+        pdfBlob.arrayBuffer().then(function (buf) { return window.__kfiles.put(aid, buf); }).then(function () {
+          c.allegati = (c.allegati || []).concat([{ id: aid, url: "", nome: nm, tipo: "application/pdf", size: pdfBlob.size }]);
+          store.save(c); toast("Allegato a " + fullKey(c));
+        }).catch(function () { toast("Allegato non riuscito"); });
+      });
+      $("sc-new").addEventListener("click", function () { pages = []; $("sc-name").value = ""; resetRes(); list(); });
+    }
+    wire();
+  })();
 
   /* Report */
   (function () {
