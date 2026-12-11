@@ -474,7 +474,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     </div>
     <div id="sc-res" hidden>
       <div class="section-title">PDF pronto</div>
-      <div class="group"><div class="field" id="sc-info" style="min-height:44px"></div></div>
+      <div class="group"><label class="field"><span>Nome</span><input id="sc-name2" type="text" autocomplete="off"></label><div class="field" id="sc-info" style="min-height:44px"></div></div>
       <button type="button" class="convert" id="sc-share">Condividi / Salva</button>
       <div class="section-title">Allega a un contatto</div>
       <div class="group"><label class="field"><span>Contatto</span><select id="sc-sel" style="flex:1;min-width:0;background:transparent;border:0;font:inherit;color:inherit"></select></label></div>
@@ -2001,14 +2001,22 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       var gray = new Uint8ClampedArray(n);
       for (i = 0; i < n; i++) gray[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
       if (kind === "doc") {
-        var sm = document.createElement("canvas"); sm.width = Math.max(2, Math.ceil(w / 24)); sm.height = Math.max(2, Math.ceil(h / 24));
-        sm.getContext("2d").drawImage(c, 0, 0, sm.width, sm.height);
+        var CS = 24, gw = Math.max(2, Math.ceil(w / CS)), gh = Math.max(2, Math.ceil(h / CS)), sm = document.createElement("canvas");
+        sm.width = gw; sm.height = gh;
+        var sx = sm.getContext("2d"), sid = sx.createImageData(gw, gh), hist = new Uint32Array(256), gx, gy, xx, yy, k2, cnt, acc, v;
+        for (gy = 0; gy < gh; gy++) for (gx = 0; gx < gw; gx++) {
+          hist.fill(0); cnt = 0;
+          for (yy = gy * CS; yy < Math.min(h, (gy + 1) * CS); yy += 2) for (xx = gx * CS; xx < Math.min(w, (gx + 1) * CS); xx += 2) { hist[gray[yy * w + xx]]++; cnt++; }
+          acc = 0; v = 255; for (k2 = 0; k2 < 256; k2++) { acc += hist[k2]; if (acc >= cnt * 0.88) { v = k2; break; } }
+          k2 = (gy * gw + gx) * 4; sid.data[k2] = sid.data[k2 + 1] = sid.data[k2 + 2] = v; sid.data[k2 + 3] = 255;
+        }
+        sx.putImageData(sid, 0, 0);
         var bg = document.createElement("canvas"); bg.width = w; bg.height = h;
         var bx = bg.getContext("2d"); bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = "high"; bx.drawImage(sm, 0, 0, w, h);
         var bd = bx.getImageData(0, 0, w, h).data;
         for (i = 0; i < n; i++) {
-          var bgv = Math.max(40, 0.299 * bd[i * 4] + 0.587 * bd[i * 4 + 1] + 0.114 * bd[i * 4 + 2]) * 1.06;
-          var r = gray[i] / bgv, t = (r - 0.5) / 0.42; gray[i] = t <= 0 ? 0 : t >= 1 ? 255 : t * t * (3 - 2 * t) * 255;
+          var bgv = Math.max(40, bd[i * 4]) * 0.97;
+          var r = gray[i] / bgv, t = (r - 0.45) / 0.5; gray[i] = t <= 0 ? 0 : t >= 1 ? 255 : t * t * (3 - 2 * t) * 255;
         }
       }
       for (i = 0; i < n; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = gray[i]; }
@@ -2049,7 +2057,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     /* editor */
     var cv, cx, drag = -1, scale = 1;
     function drawEd() {
-      var c = cur.src; cx.clearRect(0, 0, cv.width, cv.height); cx.drawImage(c, 0, 0, cv.width, cv.height);
+      var c = cur.pv || cur.src; cx.clearRect(0, 0, cv.width, cv.height); cx.drawImage(c, 0, 0, cv.width, cv.height);
       var q = cur.q.map(function (p) { return { x: p.x * cv.width, y: p.y * cv.height }; });
       cx.fillStyle = "rgba(0,0,0,.45)"; cx.beginPath(); cx.rect(0, 0, cv.width, cv.height); cx.moveTo(q[0].x, q[0].y); for (var i = 3; i >= 0; i--) cx.lineTo(q[i].x, q[i].y); cx.closePath(); cx.fill("evenodd");
       cx.strokeStyle = "#4ea1ff"; cx.lineWidth = Math.max(2, cv.width / 300); cx.beginPath(); cx.moveTo(q[0].x, q[0].y); for (i = 1; i < 4; i++) cx.lineTo(q[i].x, q[i].y); cx.closePath(); cx.stroke();
@@ -2059,11 +2067,16 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     function sizeEd() {
       var box = $("sc-edbox"), bw = box.clientWidth - 16, bh = box.clientHeight - 16, c = cur.src, k = Math.min(bw / c.width, bh / c.height, 1.5);
       var dpr = Math.min(3, window.devicePixelRatio || 1), cw = Math.max(50, Math.round(c.width * k)), ch = Math.max(50, Math.round(c.height * k));
-      cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); cv.style.width = cw + "px"; cv.style.height = ch + "px"; cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = "high"; drawEd();
+      cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); cv.style.width = cw + "px"; cv.style.height = ch + "px"; cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = "high"; mkPv(); drawEd();
+    }
+    function mkPv() {
+      if (!cur) return; var k = Math.min(1, 1400 / Math.max(cur.src.width, cur.src.height)), t = document.createElement("canvas");
+      t.width = Math.max(2, Math.round(cur.src.width * k)); t.height = Math.max(2, Math.round(cur.src.height * k));
+      t.getContext("2d").drawImage(cur.src, 0, 0, t.width, t.height); cur.pv = cur.f === "col" ? null : filt(t, cur.f);
     }
     function markF() { Array.prototype.forEach.call($("sc-filt").querySelectorAll("button"), function (b) { b.classList.toggle("on", b.getAttribute("data-f") === cur.f); }); }
     function openEd(p) {
-      editing = p; cur = { src: p.src, q: p.q.map(function (x) { return { x: x.x, y: x.y }; }), f: p.f };
+      editing = p; cur = { src: p.src, q: p.q.map(function (x) { return { x: x.x, y: x.y }; }), f: p.f, pv: null };
       $("sc-ed").hidden = false; markF(); setTimeout(sizeEd, 30);
     }
     function pt(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * cv.width, y: (e.clientY - r.top) / r.height * cv.height }; }
@@ -2081,7 +2094,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       $("sc-rl").addEventListener("click", function () { cur.src = rotate(cur.src, -1); cur.q = fullQ(); sizeEd(); });
       $("sc-rr").addEventListener("click", function () { cur.src = rotate(cur.src, 1); cur.q = fullQ(); sizeEd(); });
       $("sc-full").addEventListener("click", function () { cur.q = fullQ(); drawEd(); });
-      Array.prototype.forEach.call($("sc-filt").querySelectorAll("button"), function (b) { b.addEventListener("click", function () { cur.f = b.getAttribute("data-f"); markF(); }); });
+      Array.prototype.forEach.call($("sc-filt").querySelectorAll("button"), function (b) { b.addEventListener("click", function () { cur.f = b.getAttribute("data-f"); markF(); mkPv(); drawEd(); }); });
       $("sc-ed-x").addEventListener("click", function () { $("sc-ed").hidden = true; editing = null; });
       $("sc-ed-ok").addEventListener("click", function () {
         $("sc-ed-ok").textContent = "…";
@@ -2127,6 +2140,9 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     function wire() {
       init();
       $("open-scan").addEventListener("click", function () { showTab("scan"); });
+      function info() { if (pdfBlob) $("sc-info").textContent = fname() + " \u00b7 " + pages.length + (pages.length === 1 ? " pagina \u00b7 " : " pagine \u00b7 ") + sz(pdfBlob.size); }
+      $("sc-name2").addEventListener("input", function () { $("sc-name").value = this.value; info(); });
+      $("sc-name").addEventListener("input", function () { $("sc-name2").value = this.value; info(); });
       $("sc-back").addEventListener("click", function () { showTab("dashboard"); });
       $("sc-cam").addEventListener("click", function () { $("sc-in-cam").value = ""; $("sc-in-cam").click(); });
       $("sc-pick").addEventListener("click", function () { $("sc-in-pick").value = ""; $("sc-in-pick").click(); });
@@ -2137,7 +2153,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
         setTimeout(function () {
           makePdf().then(function (bl) {
             pdfBlob = bl; $("sc-info").textContent = fname() + " · " + pages.length + (pages.length === 1 ? " pagina · " : " pagine · ") + sz(bl.size);
-            fillSel(); $("sc-res").hidden = false; list(); $("sc-res").scrollIntoView({ behavior: "smooth" });
+            fillSel(); $("sc-name2").value = $("sc-name").value || defName(); $("sc-res").hidden = false; list(); $("sc-res").scrollIntoView({ behavior: "smooth" });
           }).catch(function () { toast("Creazione PDF non riuscita"); list(); });
         }, 30);
       });
