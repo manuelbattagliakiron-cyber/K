@@ -332,6 +332,14 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
 .sc-card img { width: 100%; height: 120px; object-fit: contain; background: #eef0f6; display: block; border-radius: 2px; }
 .sc-card .sc-ops { display: flex; justify-content: space-between; margin-top: 4px; }
 .sc-card .sc-ops button { flex: 1; height: 30px; font-size: 16px; color: var(--accent); }
+#goal-sh { position: fixed; inset: 0; z-index: 9998; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 16px; }
+#goal-sh[hidden] { display: none; }
+.goal-card { background: #fff; border-radius: 6px; width: min(420px, 100%); padding: 16px; display: grid; gap: 8px; max-height: 90vh; overflow: auto; }
+.goal-card h2 { margin: 0 0 4px; font-size: 18px; color: var(--navy, #1f2a5c); }
+.goal-card .field { border: 1px solid var(--separator); border-radius: 4px; }
+.goal-btns { display: flex; gap: 8px; margin-top: 8px; }
+.goal-card .sc-b { background: #e8ebf3; color: #1f2a5c; }
+.goal-card .sc-bp { background: var(--accent); color: #fff; }
 #sc-ed { position: fixed; inset: 0; z-index: 9999; background: #111; display: flex; flex-direction: column; }
 #sc-ed[hidden] { display: none; }
 .sc-edtop { display: flex; justify-content: space-between; align-items: center; color: #fff; padding: calc(env(safe-area-inset-top) + 10px) 12px 10px; font-weight: 600; }
@@ -350,7 +358,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   <div id="view-dashboard" hidden>
     <div class="bar"></div>
     <div class="h1row"><h1>Dashboard</h1>
-      <span style="display:flex;gap:8px"><button type="button" class="calcbtn" id="open-scan" aria-label="Scansione"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg></button><button type="button" class="calcbtn" id="open-report" aria-label="Report"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 17v-3M12 17v-5M15 17v-2"/></svg></button><button type="button" class="calcbtn" id="open-calc" aria-label="Calcolatore"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01" stroke-width="2.4"/></svg></button></span>
+      <span style="display:flex;gap:8px"><button type="button" class="calcbtn" id="open-goals" aria-label="Obiettivi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg></button><button type="button" class="calcbtn" id="open-scan" aria-label="Scansione"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg></button><button type="button" class="calcbtn" id="open-report" aria-label="Report"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 17v-3M12 17v-5M15 17v-2"/></svg></button><button type="button" class="calcbtn" id="open-calc" aria-label="Calcolatore"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01" stroke-width="2.4"/></svg></button></span>
     </div>
     <div class="section-title" id="mese-title" style="margin-top:0;font-size:11px;padding:4px 4px 4px;text-align:right">Mese in corso</div>
     <div class="tiles">
@@ -413,7 +421,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       <div class="tile obbig" id="ob-mut" data-goal="3000000" style="grid-column:1/-1">
         <span class="tl">Erogato Mutui</span>
         <span class="pair">
-          <span class="stat"><span class="tn">3.000.000 €</span><span class="ts">Obiettivo</span></span>
+          <span class="stat"><span class="tn" id="og-mut">3.000.000 €</span><span class="ts">Obiettivo</span></span>
           <span class="stat"><span class="tn" id="pr-mut">0 €</span><span class="ts">Contabilizzato</span></span>
           <span class="stat"><span class="tn" id="pw-mut">0 €</span><span class="ts">In portafoglio</span></span>
           <span class="stat"><span class="tn" id="pc-pay">—</span><span class="ts">Pay In / Erogato</span></span>
@@ -422,7 +430,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       <div class="tile obbig" id="ob-pay" data-goal="150000" style="grid-column:1/-1">
         <span class="tl">Pay In</span>
         <span class="pair">
-          <span class="stat"><span class="tn">150.000 €</span><span class="ts">Obiettivo</span></span>
+          <span class="stat"><span class="tn" id="og-pay">150.000 €</span><span class="ts">Obiettivo</span></span>
           <span class="stat"><span class="tn" id="pr-pay">0 €</span><span class="ts">Contabilizzato</span></span>
           <span class="stat"><span class="tn" id="pw-pay">0 €</span><span class="ts">In portafoglio</span></span>
         </span>
@@ -480,6 +488,17 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       <div class="group"><label class="field"><span>Contatto</span><select id="sc-sel" style="flex:1;min-width:0;background:transparent;border:0;font:inherit;color:inherit"></select></label></div>
       <button type="button" class="convert back" id="sc-att">Allega</button>
       <button type="button" class="convert back" id="sc-new" style="margin-top:8px">Nuova scansione</button>
+    </div>
+  </div>
+  <div id="goal-sh" hidden>
+    <div class="goal-card">
+      <h2>Obiettivi</h2>
+      <label class="field"><span>Contatti</span><input id="gi-cont" type="text" inputmode="numeric" autocomplete="off"></label>
+      <label class="field"><span>Consulenze</span><input id="gi-cons" type="text" inputmode="numeric" autocomplete="off"></label>
+      <label class="field"><span>Pratiche</span><input id="gi-prat" type="text" inputmode="numeric" autocomplete="off"></label>
+      <label class="field"><span>Erogato mutui (€)</span><input id="gi-mut" type="text" inputmode="numeric" autocomplete="off"></label>
+      <label class="field"><span>Pay In (€)</span><input id="gi-pay" type="text" inputmode="numeric" autocomplete="off"></label>
+      <div class="goal-btns"><button type="button" class="sc-b" id="gi-def">Predefiniti</button><span style="flex:1"></span><button type="button" class="sc-b" id="gi-x">Annulla</button><button type="button" class="sc-b sc-bp" id="gi-ok">Salva</button></div>
     </div>
   </div>
   <div id="sc-ed" hidden>
@@ -920,6 +939,31 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   }
 
   function eur(n) { return fmtMigliaia(n.toFixed(2).replace(".", ",")).replace(/,00$/, "") + " \u20ac"; }
+  var GDEF = { cont: 1600, cons: 160, prat: 40, mut: 3000000, pay: 150000 }, GOALS = Object.assign({}, GDEF), GU = 0;
+  try { var gs = JSON.parse(localStorage.getItem("k-goals") || "null"); if (gs && gs.v) { GOALS = Object.assign({}, GDEF, gs.v); GU = gs._u || 0; } } catch (e) {}
+  function gfmt(n) { return fmtMigliaia(String(Math.round(n))); }
+  function bar(el, v, goal) {
+    var p = goal > 0 ? Math.max(0, Math.min(100, v / goal * 100)) : 0;
+    el.style.background = p > 0 ? "linear-gradient(to right, rgba(52,199,89,.38) " + p + "%, var(--surface) " + p + "%)" : "";
+    el.querySelector(".ts").textContent = "Obiettivo \u00b7 " + (goal > 0 ? Math.round(v / goal * 100) : 0) + " %";
+  }
+  function updGoalCounts() {
+    [["cont", "tot-contatti"], ["cons", "tot-consulenza"], ["prat", "tot-pratiche"]].forEach(function (x) {
+      var g = $("ob-" + x[0] + "-g"); if (!g) return;
+      g.textContent = gfmt(GOALS[x[0]]);
+      bar(g.closest(".tile"), parseFloat($(x[1]).textContent) || 0, GOALS[x[0]]);
+    });
+    $("og-mut").textContent = gfmt(GOALS.mut) + " \u20ac"; $("og-pay").textContent = gfmt(GOALS.pay) + " \u20ac";
+  }
+  window.__KG = {
+    get: function () { return { v: GOALS, _u: GU }; },
+    set: function (o, remote) {
+      if (!o || !o.v) return; GOALS = Object.assign({}, GDEF, o.v); GU = remote ? (o._u || 0) : Date.now();
+      try { localStorage.setItem("k-goals", JSON.stringify({ v: GOALS, _u: GU })); } catch (e) {}
+      try { render(); } catch (e) {}
+      if (!remote) { try { if (window.__KS && window.__KS.saveGoals) window.__KS.saveGoals({ v: GOALS, _u: GU }); } catch (e) {} }
+    }
+  };
   function updProgressi() {
     var z = function () { return { pay: 0, mut: 0, pol: 0, pp: 0, cqs: 0 }; };
     var t = z(), w = z();   // t = contabilizzato (Cross Selling), w = in portafoglio (Pratiche)
@@ -943,9 +987,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     pcol($("pc-pay"), t.pay, t.mut);
     ["pay", "mut"].forEach(function (k) {
       $("pr-" + k).textContent = eur(t[k]); $("pw-" + k).textContent = eur(w[k]);
-      var el = $("ob-" + k), goal = +el.getAttribute("data-goal"), v = t[k], p = Math.max(0, Math.min(100, v / goal * 100));
-      el.style.background = p > 0 ? "linear-gradient(to right, rgba(52,199,89,.38) " + p + "%, var(--surface) " + p + "%)" : "";
-      el.querySelector(".ts").textContent = "Obiettivo \u00b7 " + Math.round(v / goal * 100) + " %";
+      bar($("ob-" + k), t[k], GOALS[k]);
     });
   }
   var MESI_IT = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
@@ -1025,6 +1067,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     });
     $("tot-contatti").textContent = tc[""]; $("tot-consulenza").textContent = tc.consulenza; $("tot-pratiche").textContent = tc.pratiche; $("tot-crosselling").textContent = tc.crosselling;
     $("ob-cont-a").textContent = tc[""]; $("ob-cons-a").textContent = tc.consulenza; $("ob-prat-a").textContent = tc.pratiche;
+    updGoalCounts();
     $("pg-cons").textContent = pc(tc.consulenza, tc[""]);
     $("pg-prat").textContent = pc(tc.pratiche, tc.consulenza);
     $("pg-cross").textContent = pc(tc.crosselling, tc.pratiche);
@@ -1945,6 +1988,25 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
 
 
 
+  /* Modifica obiettivi */
+  (function () {
+    var K = [["cont", "gi-cont"], ["cons", "gi-cons"], ["prat", "gi-prat"], ["mut", "gi-mut"], ["pay", "gi-pay"]];
+    function fill(o) { K.forEach(function (k) { $(k[1]).value = gfmt(o[k[0]]); }); }
+    function open() { fill(window.__KG.get().v); $("goal-sh").hidden = false; }
+    K.forEach(function (k) {
+      $(k[1]).addEventListener("input", function () { var d = this.value.replace(/\D/g, ""); this.value = d ? gfmt(+d) : ""; });
+      $(k[1]).addEventListener("focus", function () { var e = this; setTimeout(function () { try { e.select(); } catch (x) {} }, 0); });
+    });
+    $("open-goals").addEventListener("click", open);
+    Array.prototype.forEach.call(document.querySelectorAll(".tile.prog, #ob-mut, #ob-pay"), function (t) { t.addEventListener("click", open); });
+    $("gi-x").addEventListener("click", function () { $("goal-sh").hidden = true; });
+    $("gi-def").addEventListener("click", function () { fill(GDEF); });
+    $("gi-ok").addEventListener("click", function () {
+      var v = {}; K.forEach(function (k) { var n = parseInt($(k[1]).value.replace(/\D/g, ""), 10); v[k[0]] = isFinite(n) && n > 0 ? n : GDEF[k[0]]; });
+      window.__KG.set({ v: v }); $("goal-sh").hidden = true;
+    });
+  })();
+
   /* Scansione documenti in PDF */
   (function () {
     var pages = [], editing = null, cur = null, pdfBlob = null, MAXS = 2600;
@@ -2589,6 +2651,7 @@ else {
     function setSynced(o) { try { localStorage.setItem("k-synced", JSON.stringify(o)); } catch (e) {} }
     window.__KS = {
       save: function (c) { if (!uid || !c || !c.id) return; F.setDoc(ref(c.id), strip(c)).catch(function () {}); var s = synced(); s[c.id] = 1; setSynced(s); setTimeout(syncFiles, 300); },
+      saveGoals: function (g) { if (!uid || !g) return; F.setDoc(F.doc(db, "utenti", uid, "config", "obiettivi"), g).catch(function () {}); },
       remove: function (id) { if (!uid || !id) return; F.deleteDoc(ref(id)).catch(function () {}); var s = synced(); delete s[id]; setSynced(s); }
     };
     /* Allegati: file spezzati in blocchi su Firestore (utenti/uid/file/ID + sottoraccolta p) */
@@ -2657,7 +2720,17 @@ else {
       });
     }
     window.addEventListener("online", function () { setTimeout(syncFiles, 500); });
+    var unsubG = null;
+    function startGoals() {
+      if (unsubG) unsubG();
+      unsubG = F.onSnapshot(F.doc(db, "utenti", uid, "config", "obiettivi"), function (d) {
+        var G = window.__KG; if (!G) return; var loc = G.get(), r = d.exists() ? d.data() : null;
+        if (r && r.v && (r._u || 0) > (loc._u || 0)) G.set(r, true);
+        else if (loc._u && (!r || (r._u || 0) < loc._u)) F.setDoc(F.doc(db, "utenti", uid, "config", "obiettivi"), loc).catch(function () {});
+      }, function () {});
+    }
     function start() {
+      startGoals();
       if (unsub) unsub();
       unsub = F.onSnapshot(F.collection(db, "utenti", uid, "contatti"), function (snap) {
         var remote = {}; snap.forEach(function (d) { remote[d.id] = d.data(); });
@@ -2683,6 +2756,7 @@ else {
     }
     U.onAuthStateChanged(auth, function (u) {
       if (unsub) { unsub(); unsub = null; }
+      if (unsubG) { unsubG(); unsubG = null; }
       if (!u) { uid = null; stato("Non collegato"); return; }
       uid = u.uid; $("sy-em").value = u.email || ""; stato("Collegato: " + (u.email || "")); start();
     });
