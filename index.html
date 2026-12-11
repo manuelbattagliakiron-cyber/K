@@ -192,6 +192,7 @@ h1 { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: .007em
 .tile { width: 100%; text-align: left; background: var(--surface); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-height: 76px; justify-content: space-between; }
 .tn.rosso { color: var(--destructive); }
 .tn.giallo { color: var(--warn); }
+.tn.verde { color: #1e7a34; }
 .tile:active { opacity: .7; }
 .tl { font-size: 12px; font-weight: 600; color: var(--label-2); }
 .pair { display: flex; gap: 12px; align-items: flex-end; }
@@ -394,54 +395,31 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
           <span class="stat"><span class="tn" id="sc-crosselling">0</span><span class="ts">Scad.</span></span>
         </span>
       </button>
-    </div>
-    <div id="mesi-body"></div>
-  </div>
-  <div id="view-obiettivi" hidden>
-    <div class="bar"></div>
-    <h1>Obiettivi</h1>
-    <div class="tiles one" style="margin-top:6px">
-      <div class="tile obbig" id="ob-mut" data-goal="2000000">
+      <div class="tile obbig" id="ob-mut" data-goal="3000000" style="grid-column:1/-1">
         <span class="tl">Erogato Mutui</span>
         <span class="pair">
-          <span class="stat"><span class="tn">2.000.000 €</span><span class="ts">Obiettivo</span></span>
+          <span class="stat"><span class="tn">3.000.000 €</span><span class="ts">Obiettivo</span></span>
           <span class="stat"><span class="tn" id="pr-mut">0 €</span><span class="ts">Contabilizzato</span></span>
           <span class="stat"><span class="tn" id="pw-mut">0 €</span><span class="ts">In portafoglio</span></span>
         </span>
       </div>
-      <div class="tile obbig" id="ob-pay" data-goal="100000">
+      <div class="tile obbig" id="ob-pay" data-goal="150000" style="grid-column:1/-1">
         <span class="tl">Pay In</span>
         <span class="pair">
-          <span class="stat"><span class="tn">100.000 €</span><span class="ts">Obiettivo</span></span>
+          <span class="stat"><span class="tn">150.000 €</span><span class="ts">Obiettivo</span></span>
           <span class="stat"><span class="tn" id="pr-pay">0 €</span><span class="ts">Contabilizzato</span></span>
           <span class="stat"><span class="tn" id="pw-pay">0 €</span><span class="ts">In portafoglio</span></span>
         </span>
       </div>
-      <div class="tile obbig" id="ob-pol" data-goal="60000">
-        <span class="tl">Pay In Polizze</span>
+      <div class="tile obbig" style="grid-column:1/-1">
+        <span class="tl">Pay In / Erogato</span>
         <span class="pair">
-          <span class="stat"><span class="tn">60.000 €</span><span class="ts">Obiettivo</span></span>
-          <span class="stat"><span class="tn" id="pr-pol">0 €</span><span class="ts">Contabilizzato</span></span>
-          <span class="stat"><span class="tn" id="pw-pol">0 €</span><span class="ts">In portafoglio</span></span>
-        </span>
-      </div>
-      <div class="tile obbig" id="ob-pp" data-goal="100000">
-        <span class="tl">Pay In PP</span>
-        <span class="pair">
-          <span class="stat"><span class="tn">100.000 €</span><span class="ts">Obiettivo</span></span>
-          <span class="stat"><span class="tn" id="pr-pp">0 €</span><span class="ts">Contabilizzato</span></span>
-          <span class="stat"><span class="tn" id="pw-pp">0 €</span><span class="ts">In portafoglio</span></span>
-        </span>
-      </div>
-      <div class="tile obbig" id="ob-cqs" data-goal="100000">
-        <span class="tl">Pay In CQS</span>
-        <span class="pair">
-          <span class="stat"><span class="tn">100.000 €</span><span class="ts">Obiettivo</span></span>
-          <span class="stat"><span class="tn" id="pr-cqs">0 €</span><span class="ts">Contabilizzato</span></span>
-          <span class="stat"><span class="tn" id="pw-cqs">0 €</span><span class="ts">In portafoglio</span></span>
+          <span class="stat"><span class="tn" id="pc-pay">—</span><span class="ts">Contabilizzato</span></span>
+          <span class="stat"><span class="tn" id="pc-payw">—</span><span class="ts">In portafoglio</span></span>
         </span>
       </div>
     </div>
+    <div id="mesi-body"></div>
   </div>
   <div id="view-report" hidden>
     <div class="bar"></div>
@@ -533,10 +511,6 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   <button type="button" class="tab" id="tab-dashboard">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="9" rx="1.8"/><rect x="13" y="3.5" width="7.5" height="5.5" rx="1.8"/><rect x="3.5" y="14.5" width="7.5" height="6" rx="1.8"/><rect x="13" y="11" width="7.5" height="9.5" rx="1.8"/></svg>
     <span>Dashboard</span>
-  </button>
-  <button type="button" class="tab" id="tab-obiettivi">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
-    <span>Obiettivi</span>
   </button>
   <button type="button" class="tab active" id="tab-contatti" aria-current="page">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 19.5c0-3.6 3-5.8 6.5-5.8s6.5 2.2 6.5 5.8c0 .6-.4 1-1 1h-11c-.6 0-1-.4-1-1z"/><circle cx="17.2" cy="9" r="2.8" opacity=".6"/><path d="M17.5 14c2.4.1 4.5 1.7 4.5 4.4 0 .6-.4 1-1 1h-3.2c.2-.4.3-.8.3-1.3 0-1.6-.6-3-1.6-4z" opacity=".6"/></svg>
@@ -904,14 +878,24 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     var z = function () { return { pay: 0, mut: 0, pol: 0, pp: 0, cqs: 0 }; };
     var t = z(), w = z();   // t = contabilizzato (Cross Selling), w = in portafoglio (Pratiche)
     var num = function (v) { var n = parseFloat(String(v || "").replace(/\./g, "").replace(",", ".")); return isFinite(n) ? n : 0; };
+    var Y = oggi().slice(0, 4);
     contacts.forEach(function (c) {
       var d = c.sezione === "crosselling" ? t : c.sezione === "pratiche" ? w : null;
       if (!d) return;
+      if (d === t) { var dc = c.dataCrossSelling || (c.checklist || {}).attoData || ""; if (dc && dc.slice(0, 4) !== Y) return; }
       var m = c.mutuo || {};
       d.mut += num(m.importo); d.pol += num(m.pi_pol); d.pp += num(m.pi_pp); d.cqs += num(m.pi_cqs);
       d.pay += num(m.pi_med) + num(m.pi_ret) + num(m.pi_pol) + num(m.pi_pp) + num(m.pi_cqs);
     });
-    ["pay", "mut", "pol", "pp", "cqs"].forEach(function (k) {
+    var pcol = function (el, n, d) {
+      if (!el) return;
+      if (!(d > 0)) { el.textContent = "\u2014"; el.className = "tn"; return; }
+      var p = Math.round(n / d * 10000) / 100;
+      el.textContent = p.toFixed(2).replace(".", ",").replace(/,?0+$/, "") + " %";
+      el.className = "tn " + (p < 5 ? "rosso" : p === 5 ? "giallo" : "verde");
+    };
+    pcol($("pc-pay"), t.pay, t.mut); pcol($("pc-payw"), w.pay, w.mut);
+    ["pay", "mut"].forEach(function (k) {
       $("pr-" + k).textContent = eur(t[k]); $("pw-" + k).textContent = eur(w[k]);
       var el = $("ob-" + k), goal = +el.getAttribute("data-goal"), v = t[k], p = Math.max(0, Math.min(100, v / goal * 100));
       el.style.background = p > 0 ? "linear-gradient(to right, rgba(52,199,89,.38) " + p + "%, var(--surface) " + p + "%)" : "";
@@ -975,13 +959,22 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     // totali cumulativi: un contatto conta in ogni tappa raggiunta
     var RANK = { "": 0, consulenza: 1, pratiche: 2, crosselling: 3 };
     var tc = { "": 0, consulenza: 0, pratiche: 0, crosselling: 0 };
+    var Y = oggi().slice(0, 4);
+    var inY = function () { for (var i = 0; i < arguments.length; i++) if (arguments[i]) return String(arguments[i]).slice(0, 4) === Y; return true; };
     contacts.forEach(function (c) {
       var r = Math.max(RANK[c.sezione || ""] || 0, c.dataConsulenza ? 1 : 0, c.dataPratiche ? 2 : 0, c.dataCrossSelling ? 3 : 0);
-      tc[""]++; if (r >= 1) tc.consulenza++; if (r >= 2) tc.pratiche++; if (r >= 3) tc.crosselling++;
+      if (inY(c.dataInserimento)) tc[""]++;
+      if (r >= 1 && inY(c.dataConsulenza, c.dataInserimento)) tc.consulenza++;
+      if (r >= 2 && inY(c.dataPratiche, c.dataConsulenza, c.dataInserimento)) tc.pratiche++;
+      if (r >= 3 && inY(c.dataCrossSelling, c.dataPratiche, c.dataConsulenza, c.dataInserimento)) tc.crosselling++;
       (c.altri || []).forEach(function (a) {
         if (!a.orig) return;
         var ra = Math.max(RANK[c.sezione || ""] || 0, a.dataConsulenza ? 1 : 0, a.dataPratiche ? 2 : 0, a.dataCrossSelling ? 3 : 0, 1);
-        tc[""]++; tc.consulenza++; if (ra >= 2) tc.pratiche++; if (ra >= 3) tc.crosselling++;
+        var di = a.orig.dataInserimento;
+        if (inY(di)) tc[""]++;
+        if (inY(a.dataConsulenza, di)) tc.consulenza++;
+        if (ra >= 2 && inY(a.dataPratiche, a.dataConsulenza, di)) tc.pratiche++;
+        if (ra >= 3 && inY(a.dataCrossSelling, a.dataPratiche, a.dataConsulenza, di)) tc.crosselling++;
       });
     });
     $("tot-contatti").textContent = tc[""]; $("tot-consulenza").textContent = tc.consulenza; $("tot-pratiche").textContent = tc.pratiche; $("tot-crosselling").textContent = tc.crosselling;
@@ -1886,7 +1879,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     calcRata(); calcPersist();
   });
   $("cl-dur").addEventListener("input", function () { calcRata(); calcPersist(); }); $("cl-tas").addEventListener("input", function () { calcRata(); calcPersist(); });
-  var TABS = ["dashboard", "obiettivi", "contatti", "consulenze", "pratiche", "crosselling", "calcolatore", "report"];
+  var TABS = ["dashboard", "contatti", "consulenze", "pratiche", "crosselling", "calcolatore", "report"];
   function showTab(name) {
     TABS.forEach(function (t) {
       var on = t === name;
@@ -2086,7 +2079,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
 
   /* Swipe sinistra/destra per cambiare pagina */
   (function () {
-    var ORD = ["dashboard", "obiettivi", "contatti", "consulenze", "pratiche", "crosselling"], sx = 0, sy = 0, ok = false, t0 = 0;
+    var ORD = ["dashboard", "contatti", "consulenze", "pratiche", "crosselling"], sx = 0, sy = 0, ok = false, t0 = 0;
     function cur() { for (var i = 0; i < TABS.length; i++) if (!$("view-" + TABS[i]).hidden) return TABS[i]; return "dashboard"; }
     function scroller(el) {
       while (el && el !== document.body) {
