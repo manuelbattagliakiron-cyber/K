@@ -342,7 +342,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       <div class="tile three prog">
         <span class="tl">Contatti</span>
         <span class="pair">
-          <span class="stat"><span class="tn" id="ob-cont-g">1.200</span><span class="ts">Obiettivo</span></span>
+          <span class="stat"><span class="tn" id="ob-cont-g">1.600</span><span class="ts">Obiettivo</span></span>
           <span class="stat" hidden><span class="tn" id="ob-cont-a">0</span><span class="ts">Attuale</span></span>
           <span class="stat"><span class="tn" id="pg-cons">—</span><span class="ts">Consulenze / Contatti</span></span>
         </span>
@@ -358,7 +358,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       <div class="tile three prog">
         <span class="tl">Consulenze</span>
         <span class="pair">
-          <span class="stat"><span class="tn" id="ob-cons-g">120</span><span class="ts">Obiettivo</span></span>
+          <span class="stat"><span class="tn" id="ob-cons-g">160</span><span class="ts">Obiettivo</span></span>
           <span class="stat" hidden><span class="tn" id="ob-cons-a">0</span><span class="ts">Attuale</span></span>
           <span class="stat"><span class="tn" id="pg-prat">—</span><span class="ts">Pratiche / Consulenze</span></span>
         </span>
@@ -374,7 +374,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       <div class="tile three prog">
         <span class="tl">Pratiche</span>
         <span class="pair">
-          <span class="stat"><span class="tn" id="ob-prat-g">30</span><span class="ts">Obiettivo</span></span>
+          <span class="stat"><span class="tn" id="ob-prat-g">40</span><span class="ts">Obiettivo</span></span>
           <span class="stat" hidden><span class="tn" id="ob-prat-a">0</span><span class="ts">Attuale</span></span>
           <span class="stat"><span class="tn" id="pg-cross">—</span><span class="ts">Cross Selling / Pratiche</span></span>
         </span>
@@ -401,6 +401,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
           <span class="stat"><span class="tn">3.000.000 €</span><span class="ts">Obiettivo</span></span>
           <span class="stat"><span class="tn" id="pr-mut">0 €</span><span class="ts">Contabilizzato</span></span>
           <span class="stat"><span class="tn" id="pw-mut">0 €</span><span class="ts">In portafoglio</span></span>
+          <span class="stat"><span class="tn" id="pc-pay">—</span><span class="ts">Pay In / Erogato</span></span>
         </span>
       </div>
       <div class="tile obbig" id="ob-pay" data-goal="150000" style="grid-column:1/-1">
@@ -409,13 +410,6 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
           <span class="stat"><span class="tn">150.000 €</span><span class="ts">Obiettivo</span></span>
           <span class="stat"><span class="tn" id="pr-pay">0 €</span><span class="ts">Contabilizzato</span></span>
           <span class="stat"><span class="tn" id="pw-pay">0 €</span><span class="ts">In portafoglio</span></span>
-        </span>
-      </div>
-      <div class="tile obbig" style="grid-column:1/-1">
-        <span class="tl">Pay In / Erogato</span>
-        <span class="pair">
-          <span class="stat"><span class="tn" id="pc-pay">—</span><span class="ts">Contabilizzato</span></span>
-          <span class="stat"><span class="tn" id="pc-payw">—</span><span class="ts">In portafoglio</span></span>
         </span>
       </div>
     </div>
@@ -894,7 +888,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       el.textContent = p.toFixed(2).replace(".", ",").replace(/,?0+$/, "") + " %";
       el.className = "tn " + (p < 5 ? "rosso" : p === 5 ? "giallo" : "verde");
     };
-    pcol($("pc-pay"), t.pay, t.mut); pcol($("pc-payw"), w.pay, w.mut);
+    pcol($("pc-pay"), t.pay, t.mut);
     ["pay", "mut"].forEach(function (k) {
       $("pr-" + k).textContent = eur(t[k]); $("pw-" + k).textContent = eur(w[k]);
       var el = $("ob-" + k), goal = +el.getAttribute("data-goal"), v = t[k], p = Math.max(0, Math.min(100, v / goal * 100));
