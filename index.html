@@ -868,7 +868,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
 (function () {
   var contacts = [];      // { id, cognome, nome }
   var editingId = null;
-  var OPZIONI = ["Passaparola", "Ufficio", "Social Network", "Agenzia Privata", "TCS Villar", "TCS Torre", "TCS Santa", "TCS S. Sec.", "TCS Luserna", "TCS Condove", "TCS Corso T.", "TCS Bricherasio", "TCR Buttigliera"];
+  var OPZIONI = ["Passaparola", "Ufficio", "Social Network", "Agenzia Privata", "TCS Villar Perosa", "TCS Torre Pellice", "TCS Sant\u2019Antonino", "TCS San Secondo", "TCS Luserna", "TCS Condove", "TCS Corso Torino P.", "TCS Bricherasio", "TCR Buttigliera", "Ex Cliente"];
   var selezione = [];
   var SEZ_DATE = { consulenza: "dataConsulenza", pratiche: "dataPratiche", crosselling: "dataCrossSelling" };
 
@@ -2568,6 +2568,15 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   function localStore() {
     var K = "contatti-v1";
     try { contacts = JSON.parse(localStorage.getItem(K) || "[]"); } catch (e) { contacts = []; }
+    (function () {
+      var MAP = { "TCS Villar": "TCS Villar Perosa", "TCS Torre": "TCS Torre Pellice", "TCS Santa": "TCS Sant\u2019Antonino", "TCS S. Sec.": "TCS San Secondo", "TCS Corso T.": "TCS Corso Torino P." }, ch = false;
+      contacts.forEach(function (c) {
+        if (!Array.isArray(c.provenienza)) return;
+        var n = c.provenienza.map(function (p) { return MAP[p] || p; });
+        if (n.join("|") !== c.provenienza.join("|")) { c.provenienza = n; c._u = Date.now(); ch = true; }
+      });
+      if (ch) { try { localStorage.setItem(K, JSON.stringify(contacts)); } catch (e) {} }
+    })();
     function flush() { try { localStorage.setItem(K, JSON.stringify(contacts)); } catch (e) {} try { render(); } catch (e) {} }
     /* collegamento con la sincronizzazione online (se attiva) */
     window.__K = {
