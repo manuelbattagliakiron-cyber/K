@@ -2073,6 +2073,8 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       if (hi < 0) throw new Error("intestazione");
       var g = function (r, k) { var j = H[k]; return j == null || !r[j] ? null : r[j]; };
       var gv = function (r, k) { var c = g(r, k); return c ? String(c.v).replace(/ /g, " ").trim() : ""; };
+      if (H["DATA"] == null) { if (H["DATA INSERIMENTO"] != null) H["DATA"] = H["DATA INSERIMENTO"]; }
+      if (H["RICONTATTO"] == null) { Object.keys(H).forEach(function (k) { if (/RICONTATT/.test(k)) H["RICONTATTO"] = H[k]; }); }
       var tel = H["CELL"] != null ? "CELL" : H["TELEFONO"] != null ? "TELEFONO" : H["CELLULARE"] != null ? "CELLULARE" : "TEL";
       var seenP = {}, seenN = {}, out = [], dup = 0, nop = 0, n = 0;
       contacts.forEach(function (c) { var p = phn(c.telefono); if (p) seenP[p] = 1; var k = nkey(c.cognome, c.nome); if (k) seenN[k] = 1; });
@@ -2089,7 +2091,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
         if (MAPV[pv]) pv = MAPV[pv];
         OPZIONI.forEach(function (o) { if (o.toLowerCase() === pv.toLowerCase()) opt = o; });
         n++;
-        out.push({ id: "i" + Date.now().toString(36) + n.toString(36) + Math.random().toString(36).slice(2, 6), cognome: cog, nome: nom, telefono: gv(r, tel).replace(/^ +/, ""), provenienza: opt ? [opt] : [], altro: opt ? "" : pv, dataInserimento: iso(g(r, "DATA")) || today, dataPrimoContatto: "", dataRicontatto: "", mail: gv(r, "MAIL") || gv(r, "EMAIL"), note: gv(r, "NOTE"), sezione: "", altri: [], allegati: [], promemoria: [], checklist: {}, mutuo: {}, dataConsulenza: "", dataPratiche: "", dataCrossSelling: "" });
+        out.push({ id: "i" + Date.now().toString(36) + n.toString(36) + Math.random().toString(36).slice(2, 6), cognome: cog, nome: nom, telefono: gv(r, tel).replace(/^ +/, ""), provenienza: opt ? [opt] : [], altro: opt ? "" : pv, dataInserimento: iso(g(r, "DATA")) || today, dataPrimoContatto: "", dataRicontatto: iso(g(r, "RICONTATTO")), mail: gv(r, "MAIL") || gv(r, "EMAIL"), note: gv(r, "NOTE"), sezione: "", altri: [], allegati: [], promemoria: [], checklist: {}, mutuo: {}, dataConsulenza: "", dataPratiche: "", dataCrossSelling: "" });
       }
       return { out: out, dup: dup, nop: nop };
     }
