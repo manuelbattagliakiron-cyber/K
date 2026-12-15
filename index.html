@@ -2077,7 +2077,8 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       if (H["RICONTATTO"] == null) { Object.keys(H).forEach(function (k) { if (/RICONTATT/.test(k)) H["RICONTATTO"] = H[k]; }); }
       var tel = H["CELL"] != null ? "CELL" : H["TELEFONO"] != null ? "TELEFONO" : H["CELLULARE"] != null ? "CELLULARE" : "TEL";
       var seenP = {}, seenN = {}, out = [], dup = 0, nop = 0, n = 0;
-      contacts.forEach(function (c) { var p = phn(c.telefono); if (p) seenP[p] = 1; var k = nkey(c.cognome, c.nome); if (k) seenN[k] = 1; });
+      var exP = {}, exN = {}, upd = [];
+      contacts.forEach(function (c) { var p = phn(c.telefono); if (p) { seenP[p] = 1; exP[p] = c; } var k = nkey(c.cognome, c.nome); if (k) { seenN[k] = 1; exN[k] = c; } });
       var today = oggi();
       for (i = hi + 1; i < rows.length; i++) {
         var r = rows[i] || [], cog = gv(r, "COGNOME"), nom = gv(r, "NOME");
@@ -2085,7 +2086,12 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
         var ph = phn(gv(r, tel));
         if (ph.length < 6) { nop++; continue; }
         var k = nkey(cog, nom);
-        if (seenP[ph] || (k && seenN[k])) { dup++; continue; }
+        if (seenP[ph] || (k && seenN[k])) {
+          dup++;
+          var ex = exP[ph] || (k && exN[k]);
+          if (ex && upd.indexOf(ex) < 0) { var di = iso(g(r, "DATA")), dr = iso(g(r, "RICONTATTO")), ch = false; if (di && ex.dataInserimento !== di) { ex.dataInserimento = di; ch = true; } if (dr && ex.dataRicontatto !== dr) { ex.dataRicontatto = dr; ch = true; } if (ch) { ex._u = Date.now(); upd.push(ex); } }
+          continue;
+        }
         seenP[ph] = 1; if (k) seenN[k] = 1;
         var pv = gv(r, "PROVENIENZA"), opt = null;
         if (MAPV[pv]) pv = MAPV[pv];
@@ -2093,7 +2099,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
         n++;
         out.push({ id: "i" + Date.now().toString(36) + n.toString(36) + Math.random().toString(36).slice(2, 6), cognome: cog, nome: nom, telefono: gv(r, tel).replace(/^ +/, ""), provenienza: opt ? [opt] : [], altro: opt ? "" : pv, dataInserimento: iso(g(r, "DATA")) || today, dataPrimoContatto: "", dataRicontatto: iso(g(r, "RICONTATTO")), mail: gv(r, "MAIL") || gv(r, "EMAIL"), note: gv(r, "NOTE"), sezione: "", altri: [], allegati: [], promemoria: [], checklist: {}, mutuo: {}, dataConsulenza: "", dataPratiche: "", dataCrossSelling: "" });
       }
-      return { out: out, dup: dup, nop: nop };
+      return { out: out, dup: dup, nop: nop, upd: upd };
     }
     var btn = $("imp-btn"), inp = $("imp-file");
     btn.addEventListener("click", function () { inp.value = ""; inp.click(); });
@@ -2103,12 +2109,12 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       var isX = /\.xlsx$/i.test(f.name);
       (isX ? f.arrayBuffer().then(xlsxRows) : f.text().then(csvRows)).then(function (rows) {
         var r = build(rows);
-        if (!r.out.length) { toast("Nessun contatto nuovo (" + r.dup + " doppioni, " + r.nop + " senza numero)"); return; }
-        if (!confirm("Importare " + r.out.length + " contatti?\nDoppioni saltati: " + r.dup + "\nSenza numero saltati: " + r.nop)) return;
+        if (!r.out.length && !r.upd.length) { toast("Nessun contatto nuovo (" + r.dup + " doppioni, " + r.nop + " senza numero)"); return; }
+        if (!confirm("Importare " + r.out.length + " contatti?\nAggiornare le date di " + r.upd.length + " contatti già presenti?\nDoppioni saltati: " + r.dup + "\nSenza numero saltati: " + r.nop)) { r.upd.forEach(function () {}); location.reload(); return; }
         var now = Date.now(); r.out.forEach(function (c, i) { c._u = now + i; contacts.push(c); });
         window.__K.replace(contacts);
-        if (window.__KS) r.out.forEach(function (c) { try { window.__KS.save(c); } catch (e) {} });
-        toast("Importati " + r.out.length + " contatti");
+        if (window.__KS) r.out.concat(r.upd).forEach(function (c) { try { window.__KS.save(c); } catch (e) {} });
+        toast("Importati " + r.out.length + " · date aggiornate " + r.upd.length);
       }).catch(function () { toast("File non leggibile: usa un Excel (.xlsx) con le colonne COGNOME, NOME, CELL"); });
     });
   })();
