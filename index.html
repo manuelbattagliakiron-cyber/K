@@ -468,6 +468,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     <input type="file" id="bk-file" accept=".json,application/json" hidden>
     <button type="button" class="convert" id="imp-btn" style="margin-top:8px">Importa contatti (Excel)</button>
     <input type="file" id="imp-file" accept=".xlsx,.csv,.txt,text/csv" hidden>
+    <button type="button" class="convert back" id="del-all" style="margin-top:8px;color:#ff3b30">Elimina tutti i contatti</button>
   </div>
   <div id="view-scan" hidden>
     <div class="bar"></div>
@@ -2101,6 +2102,16 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       }
       return { out: out, dup: dup, nop: nop, upd: upd };
     }
+    $("del-all").addEventListener("click", function () {
+      var n = contacts.length;
+      if (!n) { toast("Nessun contatto da eliminare"); return; }
+      if (!confirm("Eliminare TUTTI i " + n + " contatti (anche dagli altri dispositivi sincronizzati)?\nL'operazione non si può annullare.")) return;
+      if (!confirm("Ultima conferma: eliminare " + n + " contatti?")) return;
+      var ids = contacts.map(function (c) { return c.id; });
+      window.__K.replace([]);
+      if (window.__KS) ids.forEach(function (id) { try { window.__KS.remove(id); } catch (e) {} });
+      toast("Eliminati " + n + " contatti");
+    });
     var btn = $("imp-btn"), inp = $("imp-file");
     btn.addEventListener("click", function () { inp.value = ""; inp.click(); });
     inp.addEventListener("change", function () {
