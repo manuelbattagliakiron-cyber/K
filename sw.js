@@ -1,10 +1,10 @@
 /* K - funzionamento offline. Cambia VERSIONE a ogni aggiornamento. */
-var VERSIONE = "k-v27";
+var VERSIONE = "k-v28";
 var BASE = ["./", "./index.html", "./manifest.webmanifest", "./firebase-config.js", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 var SDK = ["app", "auth", "firestore"].map(function (n) { return "https://www.gstatic.com/firebasejs/10.12.2/firebase-" + n + ".js"; });
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSIONE).then(function (c) {
-    return c.addAll(BASE).then(function () {
+    return c.addAll(BASE.map(function (u) { return new Request(u, { cache: "reload" }); })).then(function () {
       return Promise.all(SDK.map(function (u) { return c.add(u).catch(function () {}); }));
     });
   }).then(function () { return self.skipWaiting(); }));
