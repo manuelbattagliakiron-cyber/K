@@ -877,6 +877,8 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   var OPZIONI = ["Passaparola", "Ufficio", "Social Network", "Agenzia Privata", "TCS Villar Perosa", "TCS Torre Pellice", "TCS Sant\u2019Antonino", "TCS San Secondo", "TCS Luserna", "TCS Condove", "TCS Corso Torino P.", "TCS Bricherasio", "TCR Buttigliera", "Ex Cliente"];
   var selezione = [];
   var SEZ_DATE = { consulenza: "dataConsulenza", pratiche: "dataPratiche", crosselling: "dataCrossSelling" };
+  var RANKS = { "": 0, consulenza: 1, pratiche: 2, crosselling: 3 };
+  function reach(c, k) { return (RANKS[c.sezione || ""] || 0) >= RANKS[k]; }   /* conta solo la tappa attuale o precedenti: se retrocesso non conta pi\u00f9 */
 
   function updateProvVal() {
     $("provVal").textContent = selezione.length ? selezione.join(", ") : "Seleziona";
@@ -1002,32 +1004,41 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     var cur = oggi().slice(0, 7), M = {};
     var add = function (d, k) { var m = (d || "").slice(0, 7); if (!m || m >= cur) return; (M[m] = M[m] || { c: 0, cs: 0, p: 0, x: 0 })[k]++; };
     contacts.forEach(function (c) {
-      add(c.dataInserimento, "c"); add(c.dataConsulenza, "cs"); add(c.dataPratiche, "p"); add(c.dataCrossSelling, "x");
+      add(c.dataInserimento, "c"); if (reach(c, "consulenza")) add(c.dataConsulenza, "cs"); if (reach(c, "pratiche")) add(c.dataPratiche, "p"); if (reach(c, "crosselling")) add(c.dataCrossSelling, "x");
       (c.altri || []).forEach(function (a) {
         if (!a.orig) return;
         add(a.orig.dataInserimento, "c"); add(a.dataConsulenza, "cs"); add(a.dataPratiche, "p"); add(a.dataCrossSelling, "x");
       });
     });
     var host = $("mesi-body"); host.textContent = "";
-    var keys = Object.keys(M).sort().reverse();
-    keys.forEach(function (m) {
+    var keys = Object.keys(M).sort().reverse(), years = {};
+    keys.forEach(function (m) { (years[m.slice(0, 4)] = years[m.slice(0, 4)] || []).push(m); });
+    var mkTog = function (label, cssx, key) {
       var tg = document.createElement("button"); tg.type = "button"; tg.className = "section-title sec-toggle";
-      tg.style.cssText = "margin-top:8px;font-size:11px;padding:10px 4px 4px";
-      var a = document.createElement("span"); a.textContent = MESI_IT[+m.slice(5) - 1] + " " + m.slice(0, 4);
+      tg.style.cssText = cssx;
+      var a = document.createElement("span"); a.textContent = label;
       var ch = document.createElement("span"); ch.className = "chev"; ch.textContent = "\u203a";
       tg.appendChild(a); tg.appendChild(ch);
-      var body = document.createElement("div"); body.className = "mese-body"; body.hidden = !mesiOpen[m];
-      tg.setAttribute("aria-expanded", mesiOpen[m] ? "true" : "false");
-      tg.addEventListener("click", function () { var o = body.hidden; body.hidden = !o; mesiOpen[m] = o; tg.setAttribute("aria-expanded", o ? "true" : "false"); });
-      var row = document.createElement("div"); row.className = "orow4";
-      [["Contatti", M[m].c], ["Consulenze", M[m].cs], ["Pratiche", M[m].p], ["Cross Selling", M[m].x]].forEach(function (x) {
-        var d = document.createElement("div"); d.className = "tile";
-        var st = document.createElement("span"); st.className = "stat";
-        var n = document.createElement("span"); n.className = "tn"; n.textContent = x[1];
-        var l = document.createElement("span"); l.className = "ts"; l.textContent = x[0];
-        st.appendChild(n); st.appendChild(l); d.appendChild(st); row.appendChild(d);
+      var body = document.createElement("div"); body.className = "mese-body"; body.hidden = !mesiOpen[key];
+      tg.setAttribute("aria-expanded", mesiOpen[key] ? "true" : "false");
+      tg.addEventListener("click", function () { var o = body.hidden; body.hidden = !o; mesiOpen[key] = o; tg.setAttribute("aria-expanded", o ? "true" : "false"); });
+      return { tg: tg, body: body };
+    };
+    Object.keys(years).sort().reverse().forEach(function (y) {
+      var Y = mkTog(y, "margin-top:8px;font-size:12px;padding:10px 4px 4px", "y" + y);
+      years[y].forEach(function (m) {
+        var T = mkTog(MESI_IT[+m.slice(5) - 1], "margin-top:4px;font-size:11px;padding:8px 4px 4px", m);
+        var row = document.createElement("div"); row.className = "orow4";
+        [["Contatti", M[m].c], ["Consulenze", M[m].cs], ["Pratiche", M[m].p], ["Cross Selling", M[m].x]].forEach(function (x) {
+          var d = document.createElement("div"); d.className = "tile";
+          var st = document.createElement("span"); st.className = "stat";
+          var n = document.createElement("span"); n.className = "tn"; n.textContent = x[1];
+          var l = document.createElement("span"); l.className = "ts"; l.textContent = x[0];
+          st.appendChild(n); st.appendChild(l); d.appendChild(st); row.appendChild(d);
+        });
+        T.body.appendChild(row); Y.body.appendChild(T.tg); Y.body.appendChild(T.body);
       });
-      body.appendChild(row); host.appendChild(tg); host.appendChild(body);
+      host.appendChild(Y.tg); host.appendChild(Y.body);
     });
   }
   function render() {
@@ -1038,7 +1049,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     var inMese = function (v) { return (v || "").slice(0, 7) === ym; };
     contacts.forEach(function (c) {
       if (inMese(c.dataInserimento)) nCont++;
-      Object.keys(SEZ_DATE).forEach(function (k) { if (inMese(c[SEZ_DATE[k]])) nSez[k]++; });
+      Object.keys(SEZ_DATE).forEach(function (k) { if (reach(c, k) && inMese(c[SEZ_DATE[k]])) nSez[k]++; });
       (c.altri || []).forEach(function (a) {
         if (!a.orig) return;
         if (inMese(a.orig.dataInserimento)) nCont++;
@@ -1056,7 +1067,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     var Y = oggi().slice(0, 4);
     var inY = function () { for (var i = 0; i < arguments.length; i++) if (arguments[i]) return String(arguments[i]).slice(0, 4) === Y; return true; };
     contacts.forEach(function (c) {
-      var r = Math.max(RANK[c.sezione || ""] || 0, c.dataConsulenza ? 1 : 0, c.dataPratiche ? 2 : 0, c.dataCrossSelling ? 3 : 0);
+      var r = RANK[c.sezione || ""] || 0;
       if (inY(c.dataInserimento)) tc[""]++;
       if (r >= 1 && inY(c.dataConsulenza, c.dataInserimento)) tc.consulenza++;
       if (r >= 2 && inY(c.dataPratiche, c.dataConsulenza, c.dataInserimento)) tc.pratiche++;
