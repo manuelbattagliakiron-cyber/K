@@ -2108,8 +2108,10 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       if (!confirm("Eliminare TUTTI i " + n + " contatti (anche dagli altri dispositivi sincronizzati)?\nL'operazione non si può annullare.")) return;
       if (!confirm("Ultima conferma: eliminare " + n + " contatti?")) return;
       var ids = contacts.map(function (c) { return c.id; });
+      var viaReset = false;
+      try { if (window.__KS && window.__KS.resetAll) viaReset = window.__KS.resetAll(); } catch (e) {}
       window.__K.replace([]);
-      if (window.__KS) ids.forEach(function (id) { try { window.__KS.remove(id); } catch (e) {} });
+      if (window.__KS && !viaReset) ids.forEach(function (id) { try { window.__KS.remove(id); } catch (e) {} });
       toast("Eliminati " + n + " contatti");
     });
     var btn = $("imp-btn"), inp = $("imp-file");
@@ -2803,7 +2805,23 @@ else {
     window.__KS = {
       save: function (c) { if (!uid || !c || !c.id) return; F.setDoc(ref(c.id), strip(c)).catch(function () {}); var s = synced(); s[c.id] = 1; setSynced(s); setTimeout(syncFiles, 300); },
       saveGoals: function (g) { if (!uid || !g) return; F.setDoc(F.doc(db, "utenti", uid, "config", "obiettivi"), g).catch(function () {}); },
-      remove: function (id) { if (!uid || !id) return; F.deleteDoc(ref(id)).catch(function () {}); var s = synced(); delete s[id]; setSynced(s); }
+      remove: function (id) { if (!uid || !id) return; F.deleteDoc(ref(id)).catch(function () {}); var s = synced(); delete s[id]; setSynced(s); },
+      resetAll: function () {
+        if (!uid) return false;
+        var t = Date.now();
+        try { localStorage.setItem("k-reset", String(t)); } catch (e) {}
+        setSynced({});
+        F.setDoc(F.doc(db, "utenti", uid, "config", "reset"), { t: t }).catch(function () {});
+        F.getDocs(F.collection(db, "utenti", uid, "contatti")).then(function (snap) {
+          var docs = []; snap.forEach(function (d) { docs.push(d.ref); });
+          var p = Promise.resolve();
+          for (var i = 0; i < docs.length; i += 400) (function (a) {
+            p = p.then(function () { var b = F.writeBatch(db); docs.slice(a, a + 400).forEach(function (r) { b.delete(r); }); return b.commit(); });
+          })(i);
+          return p;
+        }).catch(function () {});
+        return true;
+      }
     };
     /* Allegati: file spezzati in blocchi su Firestore (utenti/uid/file/ID + sottoraccolta p) */
     var CH = 450000, fbusy = false, again = false;
@@ -2871,7 +2889,20 @@ else {
       });
     }
     window.addEventListener("online", function () { setTimeout(syncFiles, 500); });
-    var unsubG = null;
+    var unsubG = null, unsubR = null;
+    function startReset() {
+      if (unsubR) unsubR();
+      unsubR = F.onSnapshot(F.doc(db, "utenti", uid, "config", "reset"), function (d) {
+        if (!d.exists()) return;
+        var t = (d.data() || {}).t || 0, cur = 0; try { cur = +localStorage.getItem("k-reset") || 0; } catch (e) {}
+        if (t <= cur) return;
+        try { localStorage.setItem("k-reset", String(t)); } catch (e) {}
+        var K = window.__K; if (!K) return;
+        var all = K.contacts(), keep = all.filter(function (c) { return (c._u || 0) > t; });
+        setSynced({});
+        if (keep.length !== all.length) K.replace(keep);
+      }, function () {});
+    }
     function startGoals() {
       if (unsubG) unsubG();
       unsubG = F.onSnapshot(F.doc(db, "utenti", uid, "config", "obiettivi"), function (d) {
@@ -2881,10 +2912,12 @@ else {
       }, function () {});
     }
     function start() {
+      startReset();
       startGoals();
       if (unsub) unsub();
       unsub = F.onSnapshot(F.collection(db, "utenti", uid, "contatti"), function (snap) {
-        var remote = {}; snap.forEach(function (d) { remote[d.id] = d.data(); });
+        var RT = 0; try { RT = +localStorage.getItem("k-reset") || 0; } catch (e) {}
+        var remote = {}; snap.forEach(function (d) { if (RT && (d.data()._u || 0) <= RT) { F.deleteDoc(d.ref).catch(function () {}); return; } remote[d.id] = d.data(); });
         var K = window.__K; if (!K) return;
         var local = K.contacts(), byId = {}, out = [], sy = synced(), ch = false;
         local.forEach(function (c) { byId[c.id] = c; });
@@ -2896,6 +2929,7 @@ else {
         });
         local.forEach(function (c) {
           if (remote[c.id]) return;
+          if (RT && (c._u || 0) <= RT) { ch = true; delete sy[c.id]; return; }
           if (sy[c.id]) { ch = true; delete sy[c.id]; return; }   /* cancellato su un altro dispositivo */
           out.push(c); F.setDoc(ref(c.id), strip(c)).catch(function () {}); sy[c.id] = 1;   /* mai caricato: lo invio */
         });
@@ -2908,6 +2942,7 @@ else {
     U.onAuthStateChanged(auth, function (u) {
       if (unsub) { unsub(); unsub = null; }
       if (unsubG) { unsubG(); unsubG = null; }
+      if (unsubR) { unsubR(); unsubR = null; }
       if (!u) { uid = null; stato("Non collegato"); return; }
       uid = u.uid; $("sy-em").value = u.email || ""; stato("Collegato: " + (u.email || "")); start();
     });
