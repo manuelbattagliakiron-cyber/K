@@ -58,6 +58,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   width: 32px; height: 32px; border-radius: 50%; background: var(--fill); color: var(--accent);
   display: grid; place-items: center; font-size: 24px; line-height: 1; font-weight: 400;
 }
+h1 .h1n { font-size: 17px; font-weight: 600; color: var(--label-2); margin-left: 6px; letter-spacing: 0; }
 h1 { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: .007em; margin: 0 0 8px; }
 
 .toast { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; background: rgba(60,60,67,.92); color: #fff; font-size: 14px; padding: 8px 14px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .2s; }
@@ -457,6 +458,13 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     <button type="button" class="convert" id="rp-xlsx" style="margin-top:16px">Scarica Excel</button>
     <button type="button" class="convert" id="rp-pdf" style="margin-top:8px">Scarica PDF</button>
     <button type="button" class="convert back" id="rp-copy">Copia report</button>
+    <div class="section-title">Dati sul dispositivo</div>
+    <button type="button" class="convert" id="bk-export">Esporta backup</button>
+    <button type="button" class="convert back" id="bk-import">Importa backup</button>
+    <input type="file" id="bk-file" accept=".json,application/json" hidden>
+    <button type="button" class="convert" id="imp-btn" style="margin-top:8px">Importa contatti (Excel)</button>
+    <input type="file" id="imp-file" accept=".xlsx,.csv,.txt,text/csv" hidden>
+    <button type="button" class="convert back" id="del-all" style="margin-top:8px;color:#ff3b30">Elimina tutti i contatti</button>
     <div class="section-title">Sincronizzazione online</div>
     <div class="group" id="sy-box">
       <label class="field tx"><span>Email</span><input id="sy-em" type="email" autocomplete="username" autocapitalize="none" placeholder="email"></label>
@@ -465,13 +473,6 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     </div>
     <button type="button" class="convert" id="sy-in">Accedi e sincronizza</button>
     <button type="button" class="convert back" id="sy-out">Esci</button>
-    <div class="section-title">Dati sul dispositivo</div>
-    <button type="button" class="convert" id="bk-export">Esporta backup</button>
-    <button type="button" class="convert back" id="bk-import">Importa backup</button>
-    <input type="file" id="bk-file" accept=".json,application/json" hidden>
-    <button type="button" class="convert" id="imp-btn" style="margin-top:8px">Importa contatti (Excel)</button>
-    <input type="file" id="imp-file" accept=".xlsx,.csv,.txt,text/csv" hidden>
-    <button type="button" class="convert back" id="del-all" style="margin-top:8px;color:#ff3b30">Elimina tutti i contatti</button>
   </div>
   <div id="view-scan" hidden>
     <div class="bar"></div>
@@ -536,7 +537,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   </div>
   <div id="view-contatti">
   <div class="bar"><button class="add" id="add" aria-label="Nuovo contatto">+</button></div>
-  <h1>Contatti</h1>
+  <h1>Contatti <span class="h1n" id="n-contatti"></span></h1>
   <div class="search">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5 14 14"/></svg>
     <input id="q" type="search" placeholder="Cerca" aria-label="Cerca contatti" autocomplete="off">
@@ -546,7 +547,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   </div>
   <div id="view-consulenze" hidden>
     <div class="bar"></div>
-    <h1>Consulenze</h1>
+    <h1>Consulenze <span class="h1n" id="n-consulenza"></span></h1>
     <div class="search">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5 14 14"/></svg>
       <input id="q-consulenza" type="search" placeholder="Cerca" aria-label="Cerca contatti" autocomplete="off">
@@ -555,7 +556,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   </div>
   <div id="view-pratiche" hidden>
     <div class="bar"></div>
-    <h1>Pratiche</h1>
+    <h1>Pratiche <span class="h1n" id="n-pratiche"></span></h1>
     <div class="search">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5 14 14"/></svg>
       <input id="q-pratiche" type="search" placeholder="Cerca" aria-label="Cerca contatti" autocomplete="off">
@@ -564,7 +565,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   </div>
   <div id="view-crosselling" hidden>
     <div class="bar"></div>
-    <h1>Cross Selling</h1>
+    <h1>Cross Selling <span class="h1n" id="n-crosselling"></span></h1>
     <div class="search">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5 14 14"/></svg>
       <input id="q-crosselling" type="search" placeholder="Cerca" aria-label="Cerca contatti" autocomplete="off">
@@ -1001,8 +1002,8 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   var MESI_IT = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
   var mesiOpen = {};
   function renderMesi() {
-    var cur = oggi().slice(0, 7), M = {};
-    var add = function (d, k) { var m = (d || "").slice(0, 7); if (!m || m >= cur) return; (M[m] = M[m] || { c: 0, cs: 0, p: 0, x: 0 })[k]++; };
+    var M = {};
+    var add = function (d, k) { var m = (d || "").slice(0, 4); if (!m) return; (M[m] = M[m] || { c: 0, cs: 0, p: 0, x: 0 })[k]++; };
     contacts.forEach(function (c) {
       add(c.dataInserimento, "c"); if (reach(c, "consulenza")) add(c.dataConsulenza, "cs"); if (reach(c, "pratiche")) add(c.dataPratiche, "p"); if (reach(c, "crosselling")) add(c.dataCrossSelling, "x");
       (c.altri || []).forEach(function (a) {
@@ -1011,40 +1012,38 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       });
     });
     var host = $("mesi-body"); host.textContent = "";
-    var keys = Object.keys(M).sort().reverse(), years = {};
-    keys.forEach(function (m) { (years[m.slice(0, 4)] = years[m.slice(0, 4)] || []).push(m); });
-    var mkTog = function (label, cssx, key) {
-      var tg = document.createElement("button"); tg.type = "button"; tg.className = "section-title sec-toggle";
-      tg.style.cssText = cssx;
-      var a = document.createElement("span"); a.textContent = label;
-      var ch = document.createElement("span"); ch.className = "chev"; ch.textContent = "\u203a";
-      tg.appendChild(a); tg.appendChild(ch);
-      var body = document.createElement("div"); body.className = "mese-body"; body.hidden = !mesiOpen[key];
-      tg.setAttribute("aria-expanded", mesiOpen[key] ? "true" : "false");
-      tg.addEventListener("click", function () { var o = body.hidden; body.hidden = !o; mesiOpen[key] = o; tg.setAttribute("aria-expanded", o ? "true" : "false"); });
-      return { tg: tg, body: body };
-    };
-    Object.keys(years).sort().reverse().forEach(function (y) {
-      var Y = mkTog(y, "margin-top:8px;font-size:12px;padding:10px 4px 4px", "y" + y);
-      years[y].forEach(function (m) {
-        var T = mkTog(MESI_IT[+m.slice(5) - 1], "margin-top:4px;font-size:11px;padding:8px 4px 4px", m);
-        var row = document.createElement("div"); row.className = "orow4";
-        [["Contatti", M[m].c], ["Consulenze", M[m].cs], ["Pratiche", M[m].p], ["Cross Selling", M[m].x]].forEach(function (x) {
-          var d = document.createElement("div"); d.className = "tile";
-          var st = document.createElement("span"); st.className = "stat";
-          var n = document.createElement("span"); n.className = "tn"; n.textContent = x[1];
-          var l = document.createElement("span"); l.className = "ts"; l.textContent = x[0];
-          st.appendChild(n); st.appendChild(l); d.appendChild(st); row.appendChild(d);
-        });
-        T.body.appendChild(row); Y.body.appendChild(T.tg); Y.body.appendChild(T.body);
+    var years = Object.keys(M).sort().reverse();
+    if (!years.length) return;
+    var tg = document.createElement("button"); tg.type = "button"; tg.className = "section-title sec-toggle";
+    tg.style.cssText = "margin-top:8px;font-size:12px;padding:10px 4px 4px";
+    var a = document.createElement("span"); a.textContent = "Anno per anno";
+    var ch = document.createElement("span"); ch.className = "chev"; ch.textContent = "\u203a";
+    tg.appendChild(a); tg.appendChild(ch);
+    var body = document.createElement("div"); body.className = "mese-body"; body.hidden = !mesiOpen.all;
+    tg.setAttribute("aria-expanded", mesiOpen.all ? "true" : "false");
+    tg.addEventListener("click", function () { var o = body.hidden; body.hidden = !o; mesiOpen.all = o; tg.setAttribute("aria-expanded", o ? "true" : "false"); });
+    years.forEach(function (y) {
+      var t = document.createElement("div"); t.className = "section-title"; t.textContent = y;
+      t.style.cssText = "margin-top:6px;font-size:11px;padding:8px 4px 4px";
+      var row = document.createElement("div"); row.className = "orow4";
+      [["Contatti", M[y].c], ["Consulenze", M[y].cs], ["Pratiche", M[y].p], ["Cross Selling", M[y].x]].forEach(function (x) {
+        var d = document.createElement("div"); d.className = "tile";
+        var st = document.createElement("span"); st.className = "stat";
+        var n = document.createElement("span"); n.className = "tn"; n.textContent = x[1];
+        var l = document.createElement("span"); l.className = "ts"; l.textContent = x[0];
+        st.appendChild(n); st.appendChild(l); d.appendChild(st); row.appendChild(d);
       });
-      host.appendChild(Y.tg); host.appendChild(Y.body);
+      body.appendChild(t); body.appendChild(row);
     });
+    host.appendChild(tg); host.appendChild(body);
   }
   function render() {
     updProgressi(); renderMesi();
     var q = $("q").value.trim().toLocaleLowerCase("it");
     var sezContatti = contacts.filter(function (c) { return !c.sezione; });
+    var nTot = { contatti: sezContatti.length, consulenza: 0, pratiche: 0, crosselling: 0 };
+    contacts.forEach(function (c) { if (c.sezione && nTot[c.sezione] !== undefined) nTot[c.sezione]++; });
+    Object.keys(nTot).forEach(function (k) { var e = $("n-" + k); if (e) e.textContent = nTot[k].toLocaleString("it-IT"); });
     var ym = oggi().slice(0, 7), nCont = 0, nSez = { consulenza: 0, pratiche: 0, crosselling: 0 };
     var inMese = function (v) { return (v || "").slice(0, 7) === ym; };
     contacts.forEach(function (c) {
