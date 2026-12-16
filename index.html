@@ -169,6 +169,9 @@ h1 { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: .007em
 #prov { border-top: .5px solid var(--separator); }
 #prov[hidden] { display: none; }
 #prov .opt { padding-left: 32px; }
+#rp-dates .field.dt { padding: 0 6px; gap: 4px; overflow: hidden; }
+#rp-dates .field.dt span { font-size: 14px; }
+#rp-dates .field.dt input { flex: 1; min-width: 0; width: 0; padding: 0 2px; font-size: 13px; text-align: center; }
 #prov + .field { border-top: .5px solid var(--separator); }
 .group > .info + .field::before, .group > .field + .info::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--separator); }
 .field.tx { gap: 12px; }
@@ -441,16 +444,16 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   <div id="view-report" hidden>
     <div class="bar"></div>
     <div class="h1row"><h1>Report</h1><button type="button" class="calcbtn" id="rp-back" aria-label="Dashboard" style="font-size:22px">&#8249;</button></div>
-    <div class="group">
-      <label class="field dt"><span>Dal</span><input id="rp-da" type="date"></label>
-      <label class="field dt"><span>Al</span><input id="rp-a" type="date"></label>
+    <div class="group" id="rp-dates" style="display:flex">
+      <label class="field dt" style="flex:1;min-width:0"><span>Dal</span><input id="rp-da" type="date"></label>
+      <label class="field dt" style="flex:1;min-width:0;border-left:.5px solid var(--separator)"><span>Al</span><input id="rp-a" type="date"></label>
     </div>
     <div class="section-title">Riepilogo</div>
     <div class="group" id="rp-sum"></div>
     <div class="section-title">Importi</div>
     <div class="group" id="rp-eur"></div>
-    <div class="section-title">Elenco contatti</div>
-    <div class="group" id="rp-list"></div>
+    <div class="section-title" hidden>Elenco contatti</div>
+    <div class="group" id="rp-list" hidden></div>
     <button type="button" class="convert" id="rp-xlsx" style="margin-top:16px">Scarica Excel</button>
     <button type="button" class="convert" id="rp-pdf" style="margin-top:8px">Scarica PDF</button>
     <button type="button" class="convert back" id="rp-copy">Copia report</button>
