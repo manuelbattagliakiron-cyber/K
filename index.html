@@ -474,7 +474,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     <button type="button" class="convert" id="sy-in">Accedi e sincronizza</button>
     <button type="button" class="convert back" id="sy-now">Sincronizza ora</button>
     <button type="button" class="convert back" id="sy-out">Esci</button>
-    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 38</div>
+    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 39</div>
   </div>
   <div id="view-scan" hidden>
     <div class="bar"></div>
@@ -2858,9 +2858,14 @@ else {
     function enq(fn) { var p = Q.then(fn, fn); Q = p.catch(function () {}); return p; }
     function dels() { try { return JSON.parse(localStorage.getItem("k-del") || "{}"); } catch (e) { return {}; } }
     function setDels(o) { try { localStorage.setItem("k-del", JSON.stringify(o)); } catch (e) {} }
+    function toast(t) { var e = document.getElementById("toast"); if (e) { e.textContent = t; e.classList.add("on"); setTimeout(function () { e.classList.remove("on"); }, 6000); } }
     function sendDels() {
       var d = dels(), ids = Object.keys(d); if (!ids.length || !uid) return Promise.resolve();
-      return enq(function () { var w = []; ids.forEach(function (id) { w.push(wDel(cpath(id))); w.push(wSet(tpath(id), { t: +d[id] > 1 ? +d[id] : Date.now() })); }); return commit(w); }).then(function () { var x = dels(); ids.forEach(function (id) { delete x[id]; }); setDels(x); });
+      /* 1) cancello i contatti (conta questo); 2) scrivo le lapidi (se fallisce, la cancellazione resta valida) */
+      return enq(function () { return commit(ids.map(function (id) { return wDel(cpath(id)); })); }).then(function () {
+        var x = dels(); ids.forEach(function (id) { delete x[id]; }); setDels(x);
+        return enq(function () { return commit(ids.map(function (id) { return wSet(tpath(id), { t: +d[id] > 1 ? +d[id] : Date.now() }); })); }).catch(function (e) { stato("Cancellato, ma lapide non scritta: " + msg(e)); });
+      });
     }
     function retry() { setTimeout(function () { if (window.__sn) window.__sn(true); }, 15000); }
     window.__KS = {
@@ -2876,7 +2881,7 @@ else {
         if (!uid || !id) return;
         var x = dels(); x[id] = Date.now(); setDels(x);
         var s = synced(); delete s[id]; setSynced(s);
-        sendDels().catch(function (e) { stato("Errore invio: " + msg(e)); retry(); });
+        sendDels().catch(function (e) { stato("Errore cancellazione: " + msg(e)); toast("Cancellazione non inviata: " + msg(e)); retry(); });
       },
       saveMany: function (arr) {
         if (!uid || !arr || !arr.length) return;
