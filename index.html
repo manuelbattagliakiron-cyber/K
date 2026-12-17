@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="format-detection" content="telephone=yes">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>K</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -474,7 +474,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     <button type="button" class="convert" id="sy-in">Accedi e sincronizza</button>
     <button type="button" class="convert back" id="sy-now">Sincronizza ora</button>
     <button type="button" class="convert back" id="sy-out">Esci</button>
-    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 35</div>
+    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 36</div>
   </div>
   <div id="view-scan" hidden>
     <div class="bar"></div>
@@ -2818,6 +2818,7 @@ else {
     var uid = null, unsub = null;
     function strip(c) { return JSON.parse(JSON.stringify(c)); }
     function ref(id) { return F.doc(db, "utenti", uid, "contatti", id); }
+    try { if (!localStorage.getItem("k-sy36")) { localStorage.setItem("k-sy36", "1"); localStorage.removeItem("k-synced"); } } catch (e) {}
     function synced() { try { return JSON.parse(localStorage.getItem("k-synced") || "{}"); } catch (e) { return {}; } }
     function setSynced(o) { try { localStorage.setItem("k-synced", JSON.stringify(o)); } catch (e) {} }
     /* Invio diretto via REST (non passa dal canale del SDK): usato come ripiego */
@@ -2999,10 +3000,12 @@ else {
           else { var n = Object.assign({}, r, { id: id }); n.allegati = Array.isArray(r.allegati) ? r.allegati : []; out.push(n); if (!l || (l._u || 0) !== (r._u || 0)) ch = true; }
           if (!pnd[id]) sy[id] = 1;
         });
+        var nDel = 0; local.forEach(function (c) { if (!remote[c.id] && sy[c.id] && !(RT && (c._u || 0) <= RT)) nDel++; });
+        var safe = nDel <= 5;   /* troppe cancellazioni insieme = sospetto: non cancello nulla, ricarico sul cloud */
         local.forEach(function (c) {
           if (remote[c.id]) return;
           if (RT && (c._u || 0) <= RT) { ch = true; delete sy[c.id]; return; }
-          if (sy[c.id]) { ch = true; delete sy[c.id]; return; }   /* cancellato su un altro dispositivo */
+          if (sy[c.id] && safe) { ch = true; delete sy[c.id]; return; }   /* cancellato su un altro dispositivo */
           out.push(c); F.setDoc(ref(c.id), strip(c)).then(function () { markSynced([c]); }).catch(function () {});   /* mai caricato: lo invio */
         });
         setSynced(sy);
