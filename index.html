@@ -474,7 +474,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     <button type="button" class="convert" id="sy-in">Accedi e sincronizza</button>
     <button type="button" class="convert back" id="sy-now">Sincronizza ora</button>
     <button type="button" class="convert back" id="sy-out">Esci</button>
-    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 31</div>
+    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 32</div>
   </div>
   <div id="view-scan" hidden>
     <div class="bar"></div>
@@ -2985,7 +2985,7 @@ else {
       var get = F.getDocsFromServer || F.getDocs;
       get(F.collection(db, "utenti", uid, "contatti")).then(function (snap) {
         var RT = 0; try { RT = +localStorage.getItem("k-reset") || 0; } catch (e) {}
-        var remote = {}, nr = 0; snap.forEach(function (d) { remote[d.id] = d.data(); nr++; });
+        var remote = {}, nr = 0, pend = []; snap.forEach(function (d) { remote[d.id] = d.data(); nr++; if (d.metadata && d.metadata.hasPendingWrites) pend.push(d.id); });
         var K = window.__K, local = K.contacts(), byId = {}, out = [], up = [], down = 0, sy = synced();
         local.forEach(function (c) { byId[c.id] = c; });
         Object.keys(remote).forEach(function (id) {
@@ -3003,7 +3003,18 @@ else {
           ps.push(b.commit().catch(function (e) { errs++; stato("Errore invio: " + ((e && (e.code || e.message)) || e)); }));
         })(i);
         return Promise.all(ps).then(function () {
-          if (!errs) stato("Cloud " + nr + " \u00b7 qui " + local.length + " \u00b7 inviati " + up.length + " \u00b7 scaricati " + down);
+          if (errs) return;
+          var base = "Cloud " + (nr - pend.length) + " \u00b7 qui " + local.length + " \u00b7 inviati " + up.length + " \u00b7 scaricati " + down;
+          if (!pend.length) { stato(base); return; }
+          stato(base + " \u00b7 NON ancora sul cloud: " + pend.length + " (provo a inviarli\u2026)");
+          var errs2 = [];
+          var sends = pend.map(function (id) { return F.setDoc(ref(id), strip(byId[id] || remote[id])).catch(function (e) { errs2.push((e && (e.code || e.message)) || String(e)); }); });
+          var to = new Promise(function (res) { setTimeout(function () { res("timeout"); }, 15000); });
+          return Promise.race([Promise.all(sends).then(function () { return "ok"; }), to]).then(function (r) {
+            if (errs2.length) stato("Errore invio: " + errs2[0]);
+            else if (r === "timeout") stato(base + " \u00b7 " + pend.length + " non inviati: la connessione al cloud non risponde");
+            else stato(base + " \u00b7 inviati anche " + pend.length + " rimasti in attesa");
+          });
         });
       }).catch(function (e) { stato("Errore: " + ((e && (e.code || e.message)) || e)); });
     });
