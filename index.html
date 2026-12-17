@@ -473,7 +473,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     </div>
     <button type="button" class="convert" id="sy-in">Accedi e sincronizza</button>
     <button type="button" class="convert back" id="sy-out">Esci</button>
-    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 28</div>
+    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 30</div>
   </div>
   <div id="view-scan" hidden>
     <div class="bar"></div>
@@ -934,7 +934,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       if (k && !seen[key]) { seen[key] = 1; cogn.push(k); }
     });
     cogn.forEach(function (k, i) {
-      if (i > 0) frag.appendChild(document.createTextNode(i === cogn.length - 1 ? " e " : ", "));
+      if (i > 0) frag.appendChild(document.createTextNode(" / "));
       var b = document.createElement("b"); b.textContent = k; frag.appendChild(b);
     });
     return frag;
@@ -1715,7 +1715,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     var h = $("d-name"); if (!h) return;
     h.textContent = ""; h.appendChild(nomiNode(c));
   }
-  function validateAltro() { $("x-save").disabled = !($("x-cognome").value.trim() && $("x-nome").value.trim() && $("x-tel").value.trim()); }
+  function validateAltro() { $("x-save").disabled = false; }
   function openAltro(a) {
     altroId = a ? a.id : null;
     $("x-title").textContent = a ? "Modifica contatto" : "Nuovo contatto";
@@ -1743,7 +1743,8 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   }
   function closeAltro() { $("scrim4").classList.remove("open"); altroId = null; }
   function saveAltro() {
-    var c = curDetail(); if (!c || $("x-save").disabled) return;
+    var c = curDetail(); if (!c) return;
+    if (!($("x-cognome").value.trim() || $("x-nome").value.trim())) { toast("Inserisci almeno cognome o nome"); return; }
     var o = {
       id: altroId || "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
       cognome: $("x-cognome").value.trim(), nome: $("x-nome").value.trim(),
@@ -2682,7 +2683,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   $("x-cancel").addEventListener("click", closeAltro);
   $("x-save").addEventListener("click", saveAltro);
   $("x-del").addEventListener("click", delAltro);
-  ["x-cognome", "x-nome", "x-tel"].forEach(function (id) { $(id).addEventListener("input", validateAltro); });
+  
   $("scrim4").addEventListener("click", function (e) { if (e.target === $("scrim4")) closeAltro(); });
   $("y-close").addEventListener("click", closeDati);
   $("y-edit").addEventListener("click", function () {
