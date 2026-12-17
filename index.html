@@ -474,7 +474,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     <button type="button" class="convert" id="sy-in">Accedi e sincronizza</button>
     <button type="button" class="convert back" id="sy-now">Sincronizza ora</button>
     <button type="button" class="convert back" id="sy-out">Esci</button>
-    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 33</div>
+    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 35</div>
   </div>
   <div id="view-scan" hidden>
     <div class="bar"></div>
@@ -1422,7 +1422,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     });
   }
   function buildProd(sel) { buildMulti("prodotto", "pList", "pVal", PRODOTTI, sel); }
-  var PRODOTTI2 = ["TF", "TV", "TM", "Rata Protetta", "Rata Costante", "TV con CAP"];
+  var PRODOTTI2 = ["TF", "TV", "Misto 3", "Misto 4", "Misto 5", "Misto 10", "Rata Protetta", "Rata Costante", "TV con CAP"];
   function buildProd2(sel) { buildMulti("prod", "qList", "qVal", PRODOTTI2, sel); }
   $("qToggle").addEventListener("click", function () {
     var open = $("qList").hidden;
@@ -2732,6 +2732,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     (function () {
       var MAP = { "TCS Villar": "TCS Villar Perosa", "TCS Torre": "TCS Torre Pellice", "TCS Santa": "TCS Sant\u2019Antonino", "TCS S. Sec.": "TCS San Secondo", "TCS Corso T.": "TCS Corso Torino P." }, ch = false;
       contacts.forEach(function (c) {
+        if (c.mutuo && Array.isArray(c.mutuo.prod) && c.mutuo.prod.indexOf("TM") >= 0) { c.mutuo.prod = c.mutuo.prod.map(function (p) { return p === "TM" ? "Misto 3" : p; }); c._u = Date.now(); ch = true; }
         if (!Array.isArray(c.provenienza)) return;
         var n = c.provenienza.map(function (p) { return MAP[p] || p; });
         if (n.join("|") !== c.provenienza.join("|")) { c.provenienza = n; c._u = Date.now(); ch = true; }
@@ -2812,27 +2813,64 @@ else {
   Promise.all([import(B + "firebase-app.js"), import(B + "firebase-auth.js"), import(B + "firebase-firestore.js")]).then(function (m) {
     var A = m[0], U = m[1], F = m[2];
     var app = A.initializeApp(cfg), auth = U.getAuth(app), db;
-    try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentSingleTabManager({ forceOwnership: true }) }) }); }
+    try { db = F.initializeFirestore(app, { localCache: F.memoryLocalCache(), experimentalForceLongPolling: true, useFetchStreams: false }); }
     catch (e) { db = F.getFirestore(app); }
     var uid = null, unsub = null;
     function strip(c) { return JSON.parse(JSON.stringify(c)); }
     function ref(id) { return F.doc(db, "utenti", uid, "contatti", id); }
     function synced() { try { return JSON.parse(localStorage.getItem("k-synced") || "{}"); } catch (e) { return {}; } }
     function setSynced(o) { try { localStorage.setItem("k-synced", JSON.stringify(o)); } catch (e) {} }
+    /* Invio diretto via REST (non passa dal canale del SDK): usato come ripiego */
+    function fsv(v) {
+      if (v === null || v === undefined) return { nullValue: null };
+      if (typeof v === "boolean") return { booleanValue: v };
+      if (typeof v === "number") return isFinite(v) && Math.floor(v) === v ? { integerValue: String(v) } : { doubleValue: v };
+      if (typeof v === "string") return { stringValue: v };
+      if (Array.isArray(v)) return { arrayValue: { values: v.map(fsv) } };
+      var f = {}; Object.keys(v).forEach(function (k) { if (v[k] !== undefined) f[k] = fsv(v[k]); }); return { mapValue: { fields: f } };
+    }
+    function restUp(arr) {
+      var u = auth.currentUser; if (!u) return Promise.reject(new Error("non collegato"));
+      var base = "projects/" + cfg.projectId + "/databases/(default)/documents";
+      return u.getIdToken().then(function (tok) {
+        var p = Promise.resolve();
+        for (var i = 0; i < arr.length; i += 100) (function (a) {
+          p = p.then(function () {
+            var w = arr.slice(a, a + 100).map(function (c) {
+              var f = fsv(strip(c)).mapValue.fields;
+              return { update: { name: base + "/utenti/" + uid + "/contatti/" + c.id, fields: f } };
+            });
+            var ctl = typeof AbortController !== "undefined" ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
+            return fetch("https://firestore.googleapis.com/v1/" + base + ":commit", { method: "POST", headers: { "Authorization": "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ writes: w }), signal: ctl ? ctl.signal : undefined }).then(function (r) {
+              clearTimeout(to);
+              if (!r.ok) return r.text().then(function (t) { throw new Error("REST " + r.status + " " + t.slice(0, 120)); });
+            });
+          });
+        })(i);
+        return p;
+      });
+    }
+    function markSynced(arr) { var s = synced(); arr.forEach(function (c) { if (c && c.id) s[c.id] = 1; }); setSynced(s); }
     window.__KS = {
-      save: function (c) { if (!uid || !c || !c.id) return; F.setDoc(ref(c.id), strip(c)).catch(function (e) { stato("Errore invio: " + ((e && (e.code || e.message)) || e)); }); var s = synced(); s[c.id] = 1; setSynced(s); setTimeout(syncFiles, 300); },
+      save: function (c) {
+        if (!uid || !c || !c.id) return;
+        var done = false, snapc = strip(c);
+        F.setDoc(ref(c.id), snapc).then(function () { done = true; markSynced([snapc]); }).catch(function (e) { stato("Errore invio: " + ((e && (e.code || e.message)) || e)); });
+        setTimeout(function () { if (!done && uid) restUp([snapc]).then(function () { done = true; markSynced([snapc]); }).catch(function () {}); }, 6000);
+        setTimeout(syncFiles, 300);
+      },
       saveGoals: function (g) { if (!uid || !g) return; F.setDoc(F.doc(db, "utenti", uid, "config", "obiettivi"), g).catch(function () {}); },
       remove: function (id) { if (!uid || !id) return; F.deleteDoc(ref(id)).catch(function () {}); var s = synced(); delete s[id]; setSynced(s); },
       saveMany: function (arr) {
         if (!uid || !arr || !arr.length) return;
         hold = true;
-        var s = synced(), ps = [], i;
-        arr.forEach(function (c) { if (c && c.id) s[c.id] = 1; });
-        setSynced(s);
+        var ps = [], i;
         for (i = 0; i < arr.length; i += 400) (function (a) {
-          var b = F.writeBatch(db);
-          arr.slice(a, a + 400).forEach(function (c) { if (c && c.id) b.set(ref(c.id), strip(c)); });
-          ps.push(b.commit().catch(function () {}));
+          var part = arr.slice(a, a + 400).filter(function (c) { return c && c.id; }), b = F.writeBatch(db);
+          part.forEach(function (c) { b.set(ref(c.id), strip(c)); });
+          var ok = false;
+          ps.push(b.commit().then(function () { ok = true; markSynced(part); }).catch(function () {}));
+          setTimeout(function () { if (!ok) restUp(part).then(function () { ok = true; markSynced(part); }).catch(function () {}); }, 20000);
         })(i);
         var done = false, rel = function () { if (done) return; done = true; hold = false; if (lastSnap) { var x = lastSnap; lastSnap = null; onContacts(x); } };
         Promise.all(ps).then(rel); setTimeout(rel, 45000);
@@ -2951,7 +2989,7 @@ else {
     }
     function onContacts(snap) {
         var RT = 0; try { RT = +localStorage.getItem("k-reset") || 0; } catch (e) {}
-        var remote = {}; snap.forEach(function (d) { if (RT && (d.data()._u || 0) <= RT) { F.deleteDoc(d.ref).catch(function () {}); return; } remote[d.id] = d.data(); });
+        var remote = {}, pnd = {}; snap.forEach(function (d) { if (RT && (d.data()._u || 0) <= RT) { F.deleteDoc(d.ref).catch(function () {}); return; } remote[d.id] = d.data(); if (d.metadata && d.metadata.hasPendingWrites) pnd[d.id] = 1; });
         var K = window.__K; if (!K) return;
         var local = K.contacts(), byId = {}, out = [], sy = synced(), ch = false;
         local.forEach(function (c) { byId[c.id] = c; });
@@ -2959,13 +2997,13 @@ else {
           var r = remote[id], l = byId[id];
           if (l && (l._u || 0) > (r._u || 0)) { out.push(l); F.setDoc(ref(id), strip(l)).catch(function () {}); }
           else { var n = Object.assign({}, r, { id: id }); n.allegati = Array.isArray(r.allegati) ? r.allegati : []; out.push(n); if (!l || (l._u || 0) !== (r._u || 0)) ch = true; }
-          sy[id] = 1;
+          if (!pnd[id]) sy[id] = 1;
         });
         local.forEach(function (c) {
           if (remote[c.id]) return;
           if (RT && (c._u || 0) <= RT) { ch = true; delete sy[c.id]; return; }
           if (sy[c.id]) { ch = true; delete sy[c.id]; return; }   /* cancellato su un altro dispositivo */
-          out.push(c); F.setDoc(ref(c.id), strip(c)).catch(function () {}); sy[c.id] = 1;   /* mai caricato: lo invio */
+          out.push(c); F.setDoc(ref(c.id), strip(c)).then(function () { markSynced([c]); }).catch(function () {});   /* mai caricato: lo invio */
         });
         setSynced(sy);
         if (ch) K.replace(out);
@@ -2983,38 +3021,26 @@ else {
       if (!uid) { stato("Non collegato: accedi prima"); return; }
       stato("Controllo il cloud\u2026");
       var get = F.getDocsFromServer || F.getDocs;
-      get(F.collection(db, "utenti", uid, "contatti")).then(function (snap) {
-        var RT = 0; try { RT = +localStorage.getItem("k-reset") || 0; } catch (e) {}
-        var remote = {}, nr = 0, pend = []; snap.forEach(function (d) { remote[d.id] = d.data(); nr++; if (d.metadata && d.metadata.hasPendingWrites) pend.push(d.id); });
-        var K = window.__K, local = K.contacts(), byId = {}, out = [], up = [], down = 0, sy = synced();
+      var to0 = new Promise(function (res, rej) { setTimeout(function () { rej(new Error("il cloud non risponde (lettura)")); }, 25000); });
+      Promise.race([get(F.collection(db, "utenti", uid, "contatti")), to0]).then(function (snap) {
+        var remote = {}, nr = 0, pend = {}; snap.forEach(function (d) { remote[d.id] = d.data(); nr++; if (d.metadata && d.metadata.hasPendingWrites) pend[d.id] = 1; });
+        var K = window.__K, local = K.contacts(), byId = {}, out = [], up = [], upid = {}, down = 0;
         local.forEach(function (c) { byId[c.id] = c; });
+        function addUp(c) { if (c && !upid[c.id]) { upid[c.id] = 1; up.push(c); } }
         Object.keys(remote).forEach(function (id) {
           var r = remote[id], l = byId[id];
-          if (l && (l._u || 0) > (r._u || 0)) { out.push(l); up.push(l); }
-          else { var n = Object.assign({}, r, { id: id }); n.allegati = Array.isArray(r.allegati) ? r.allegati : []; out.push(n); if (!l || (l._u || 0) !== (r._u || 0)) down++; }
-          sy[id] = 1;
+          if (l && (l._u || 0) > (r._u || 0)) { out.push(l); addUp(l); }
+          else { var n = Object.assign({}, r, { id: id }); n.allegati = Array.isArray(r.allegati) ? r.allegati : []; out.push(n); if (!l || (l._u || 0) !== (r._u || 0)) down++; if (pend[id]) addUp(n); }
         });
-        local.forEach(function (c) { if (!remote[c.id]) { out.push(c); up.push(c); sy[c.id] = 1; } });
-        setSynced(sy);
+        local.forEach(function (c) { if (!remote[c.id]) { out.push(c); addUp(c); } });
         if (down) K.replace(out);
-        var errs = 0, ps = [];
-        for (var i = 0; i < up.length; i += 400) (function (a) {
-          var b = F.writeBatch(db); up.slice(a, a + 400).forEach(function (c) { b.set(ref(c.id), strip(c)); });
-          ps.push(b.commit().catch(function (e) { errs++; stato("Errore invio: " + ((e && (e.code || e.message)) || e)); }));
-        })(i);
-        return Promise.all(ps).then(function () {
-          if (errs) return;
-          var base = "Cloud " + (nr - pend.length) + " \u00b7 qui " + local.length + " \u00b7 inviati " + up.length + " \u00b7 scaricati " + down;
-          if (!pend.length) { stato(base); return; }
-          stato(base + " \u00b7 NON ancora sul cloud: " + pend.length + " (provo a inviarli\u2026)");
-          var errs2 = [];
-          var sends = pend.map(function (id) { return F.setDoc(ref(id), strip(byId[id] || remote[id])).catch(function (e) { errs2.push((e && (e.code || e.message)) || String(e)); }); });
-          var to = new Promise(function (res) { setTimeout(function () { res("timeout"); }, 15000); });
-          return Promise.race([Promise.all(sends).then(function () { return "ok"; }), to]).then(function (r) {
-            if (errs2.length) stato("Errore invio: " + errs2[0]);
-            else if (r === "timeout") stato(base + " \u00b7 " + pend.length + " non inviati: la connessione al cloud non risponde");
-            else stato(base + " \u00b7 inviati anche " + pend.length + " rimasti in attesa");
-          });
+        var cloud = nr - Object.keys(pend).length;
+        if (!up.length) { markSynced(out); stato("Cloud " + cloud + " \u00b7 qui " + out.length + " \u00b7 tutto allineato \u00b7 scaricati " + down); return; }
+        stato("Invio " + up.length + " contatti\u2026");
+        return restUp(up).then(function () {
+          markSynced(up);
+          var nuovi = 0; up.forEach(function (c) { if (!remote[c.id] || pend[c.id]) nuovi++; });
+          stato("Cloud " + (cloud + nuovi) + " \u00b7 qui " + out.length + " \u00b7 inviati " + up.length + " \u00b7 scaricati " + down);
         });
       }).catch(function (e) { stato("Errore: " + ((e && (e.code || e.message)) || e)); });
     });
