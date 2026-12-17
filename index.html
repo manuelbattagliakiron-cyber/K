@@ -474,7 +474,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     <button type="button" class="convert" id="sy-in">Accedi e sincronizza</button>
     <button type="button" class="convert back" id="sy-now">Sincronizza ora</button>
     <button type="button" class="convert back" id="sy-out">Esci</button>
-    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 37</div>
+    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 38</div>
   </div>
   <div id="view-scan" hidden>
     <div class="bar"></div>
@@ -2834,6 +2834,8 @@ else {
     }
     function rpath(p) { return "projects/" + cfg.projectId + "/databases/(default)/documents/" + p; }
     function cpath(id) { return "utenti/" + uid + "/contatti/" + id; }
+    function tpath(id) { return "utenti/" + uid + "/cancellati/" + id; }
+    var tombs = {};   /* id -> istante di cancellazione (lapidi sul cloud) */
     function wSet(path, obj) { return { update: { name: rpath(path), fields: fsv(strip(obj)).mapValue.fields } }; }
     function wDel(path) { return { "delete": rpath(path) }; }
     function commit(writes) {
@@ -2858,7 +2860,7 @@ else {
     function setDels(o) { try { localStorage.setItem("k-del", JSON.stringify(o)); } catch (e) {} }
     function sendDels() {
       var d = dels(), ids = Object.keys(d); if (!ids.length || !uid) return Promise.resolve();
-      return enq(function () { return commit(ids.map(function (id) { return wDel(cpath(id)); })); }).then(function () { var x = dels(); ids.forEach(function (id) { delete x[id]; }); setDels(x); });
+      return enq(function () { var w = []; ids.forEach(function (id) { w.push(wDel(cpath(id))); w.push(wSet(tpath(id), { t: +d[id] > 1 ? +d[id] : Date.now() })); }); return commit(w); }).then(function () { var x = dels(); ids.forEach(function (id) { delete x[id]; }); setDels(x); });
     }
     function retry() { setTimeout(function () { if (window.__sn) window.__sn(true); }, 15000); }
     window.__KS = {
@@ -2866,13 +2868,13 @@ else {
         if (!uid || !c || !c.id) return;
         var x = dels(); if (x[c.id]) { delete x[c.id]; setDels(x); }
         var snapc = strip(c);
-        enq(function () { return commit([wSet(cpath(c.id), snapc)]); }).then(function () { markSynced([snapc]); }).catch(function (e) { stato("Errore invio: " + msg(e)); retry(); });
+        enq(function () { var w = [wSet(cpath(c.id), snapc)]; if (tombs[c.id] !== undefined) w.push(wDel(tpath(c.id))); return commit(w); }).then(function () { markSynced([snapc]); }).catch(function (e) { stato("Errore invio: " + msg(e)); retry(); });
         setTimeout(syncFiles, 300);
       },
       saveGoals: function (g) { if (!uid || !g) return; enq(function () { return commit([wSet("utenti/" + uid + "/config/obiettivi", g)]); }).catch(function () {}); },
       remove: function (id) {
         if (!uid || !id) return;
-        var x = dels(); x[id] = 1; setDels(x);
+        var x = dels(); x[id] = Date.now(); setDels(x);
         var s = synced(); delete s[id]; setSynced(s);
         sendDels().catch(function (e) { stato("Errore invio: " + msg(e)); retry(); });
       },
@@ -2881,7 +2883,7 @@ else {
         hold = true;
         var part = arr.filter(function (c) { return c && c.id; }).map(strip);
         var done = false, rel = function () { if (done) return; done = true; hold = false; if (lastSnap) { var x = lastSnap; lastSnap = null; onContacts(x); } };
-        enq(function () { return commit(part.map(function (c) { return wSet(cpath(c.id), c); })); }).then(function () { markSynced(part); }).catch(function (e) { stato("Errore invio: " + msg(e)); retry(); }).then(rel);
+        enq(function () { var w = part.map(function (c) { return wSet(cpath(c.id), c); }); part.forEach(function (c) { if (tombs[c.id] !== undefined) w.push(wDel(tpath(c.id))); }); return commit(w); }).then(function () { markSynced(part); }).catch(function (e) { stato("Errore invio: " + msg(e)); retry(); }).then(rel);
         setTimeout(rel, 180000);
         setTimeout(syncFiles, 500);
       },
@@ -2965,7 +2967,16 @@ else {
       });
     }
     window.addEventListener("online", function () { setTimeout(syncFiles, 500); setTimeout(function () { if (window.__sn) window.__sn(true); }, 1500); });
-    var unsubG = null, unsubR = null, hold = false, lastSnap = null;
+    var unsubG = null, unsubR = null, unsubT = null, hold = false, lastSnap = null;
+    function startTombs() {
+      if (unsubT) unsubT();
+      unsubT = F.onSnapshot(F.collection(db, "utenti", uid, "cancellati"), function (snap) {
+        var t = {}; snap.forEach(function (d) { t[d.id] = +((d.data() || {}).t) || 0; }); tombs = t;
+        var K = window.__K; if (!K) return;
+        var all = K.contacts(), keep = all.filter(function (c) { return !(tombs[c.id] !== undefined && (c._u || 0) <= tombs[c.id]); });
+        if (keep.length !== all.length) { var sy = synced(); all.forEach(function (c) { if (keep.indexOf(c) < 0) delete sy[c.id]; }); setSynced(sy); K.replace(keep); }
+      }, function () {});
+    }
     function startReset() {
       if (unsubR) unsubR();
       unsubR = F.onSnapshot(F.doc(db, "utenti", uid, "config", "reset"), function (d) {
@@ -2990,16 +3001,19 @@ else {
     function start() {
       startReset();
       startGoals();
+      startTombs();
       if (unsub) unsub();
       unsub = F.onSnapshot(F.collection(db, "utenti", uid, "contatti"), function (snap) { if (hold) { lastSnap = snap; return; } onContacts(snap); }, function () { stato("Errore di sincronizzazione"); });
     }
     function onContacts(snap) {
         var RT = 0; try { RT = +localStorage.getItem("k-reset") || 0; } catch (e) {}
-        var D = dels(), kill = [], toUp = [];
+        var D = dels(), kill = [], toUp = [], dk = false;
         var remote = {}; snap.forEach(function (d) {
-          if ((RT && (d.data()._u || 0) <= RT) || D[d.id]) { kill.push(d.id); return; }
+          if (D[d.id]) { dk = true; return; }
+          if ((RT && (d.data()._u || 0) <= RT) || (tombs[d.id] !== undefined && (d.data()._u || 0) <= tombs[d.id])) { kill.push(d.id); return; }
           remote[d.id] = d.data();
         });
+        if (dk) sendDels().catch(function () {});
         if (kill.length && uid) enq(function () { return commit(kill.map(function (id) { return wDel(cpath(id)); })); }).then(function () { var x = dels(); kill.forEach(function (id) { delete x[id]; }); setDels(x); }).catch(function () {});
         var K = window.__K; if (!K) return;
         var local = K.contacts(), byId = {}, out = [], sy = synced(), ch = false;
@@ -3028,6 +3042,7 @@ else {
       if (unsub) { unsub(); unsub = null; }
       if (unsubG) { unsubG(); unsubG = null; }
       if (unsubR) { unsubR(); unsubR = null; }
+      if (unsubT) { unsubT(); unsubT = null; }
       if (!u) { uid = null; stato("Non collegato"); return; }
       uid = u.uid; $("sy-em").value = u.email || ""; stato("Collegato: " + (u.email || "")); start();
     });
@@ -3038,8 +3053,9 @@ else {
       var to0 = new Promise(function (res, rej) { setTimeout(function () { rej(new Error("il cloud non risponde (lettura)")); }, 25000); });
       Promise.race([get(F.collection(db, "utenti", uid, "contatti")), to0]).then(function (snap) {
         var RT = 0; try { RT = +localStorage.getItem("k-reset") || 0; } catch (e) {}
-        var D = dels(), remote = {}, nr = 0, kill = [];
-        snap.forEach(function (d) { if ((RT && (d.data()._u || 0) <= RT) || D[d.id]) { kill.push(d.id); return; } remote[d.id] = d.data(); nr++; });
+        var D = dels(), remote = {}, nr = 0, kill = [], dk = false;
+        snap.forEach(function (d) { if (D[d.id]) { dk = true; return; } if ((RT && (d.data()._u || 0) <= RT) || (tombs[d.id] !== undefined && (d.data()._u || 0) <= tombs[d.id])) { kill.push(d.id); return; } remote[d.id] = d.data(); nr++; });
+        if (dk) sendDels().catch(function () {});
         var K = window.__K, local = K.contacts(), byId = {}, out = [], up = [], down = 0;
         local.forEach(function (c) { byId[c.id] = c; });
         Object.keys(remote).forEach(function (id) {
