@@ -58,6 +58,13 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   width: 32px; height: 32px; border-radius: 50%; background: var(--fill); color: var(--accent);
   display: grid; place-items: center; font-size: 24px; line-height: 1; font-weight: 400;
 }
+.h1btn { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+.h1btn .chev { font-size: 16px; color: var(--label-2); }
+#pr-menu { background: #fff; border: 1px solid var(--separator); border-radius: 6px; margin: 0 0 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(31,42,92,.08); }
+#pr-menu[hidden] { display: none; }
+#pr-menu button { display: block; width: 100%; text-align: left; padding: 13px 14px; font-size: 16px; color: var(--label); border-bottom: .5px solid var(--separator); background: none; }
+#pr-menu button:last-child { border-bottom: 0; }
+#pr-menu button.on { font-weight: 700; color: var(--accent); }
 h1 .h1n { font-size: 17px; font-weight: 600; color: var(--label-2); margin-left: 6px; letter-spacing: 0; }
 h1 { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: .007em; margin: 0 0 8px; }
 
@@ -246,7 +253,7 @@ h1 { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: .007em
 .tile.three.prog .pair { gap: 4px; }
 .tile.three.prog .ts { white-space: normal; line-height: 1.15; }
 .tiles.one { grid-template-columns: minmax(0, 1fr); }
-.tile.mg .pair { gap: 4px; justify-content: space-between; }
+.tile.mg .pair { gap: 4px; justify-content: space-between; align-items: flex-start; }
 .tile.mg .tn { font-size: 18px; white-space: nowrap; }
 .tile.mg .ts { white-space: normal; line-height: 1.15; font-size: 9.5px; }
 .tile.mg .stat { flex: 1 1 0; }
@@ -471,7 +478,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     <button type="button" class="convert" id="sy-in">Accedi e sincronizza</button>
     <button type="button" class="convert back" id="sy-now">Sincronizza ora</button>
     <button type="button" class="convert back" id="sy-out">Esci</button>
-    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 42</div>
+    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 44</div>
   </div>
   <div id="view-scan" hidden>
     <div class="bar"></div>
@@ -556,12 +563,21 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   </div>
   <div id="view-pratiche" hidden>
     <div class="bar"></div>
-    <h1>Pratiche <span class="h1n" id="n-pratiche"></span></h1>
-    <div class="search">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5 14 14"/></svg>
-      <input id="q-pratiche" type="search" placeholder="Cerca" aria-label="Cerca contatti" autocomplete="off">
+    <h1><button type="button" id="pr-sel" class="h1btn" aria-haspopup="true" aria-expanded="false"><span id="pr-title">Pratiche MB</span><span class="chev" aria-hidden="true">&#9662;</span></button><span class="h1n" id="n-pratiche"></span></h1>
+    <div id="pr-menu" hidden>
+      <button type="button" data-i="0">Pratiche MB</button>
+      <button type="button" data-i="1">Stefano</button>
+      <button type="button" data-i="2">Livia</button>
+      <button type="button" data-i="3">Christian</button>
     </div>
-    <div id="list3"></div>
+    <div id="pr-mb">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5 14 14"/></svg>
+        <input id="q-pratiche" type="search" placeholder="Cerca" aria-label="Cerca contatti" autocomplete="off">
+      </div>
+      <div id="list3"></div>
+    </div>
+    <div id="pr-col" hidden><div class="empty" id="pr-col-t">Nessuna pratica.</div></div>
   </div>
   <div id="view-crosselling" hidden>
     <div class="bar"></div>
@@ -1995,8 +2011,26 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       tb.classList.toggle("active", on);
       if (on) tb.setAttribute("aria-current", "page"); else tb.removeAttribute("aria-current");
     });
+    if (name === "pratiche" && window.__prReset) window.__prReset();   /* Pratiche si apre sempre su "Pratiche MB" */
     window.scrollTo(0, 0);
   }
+  /* Pratiche: scelta tra la mia pagina e quelle dei collaboratori */
+  (function () {
+    var NAMES = ["Pratiche MB", "Stefano", "Livia", "Christian"], btn = $("pr-sel"), menu = $("pr-menu");
+    function closeMenu() { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+    function set(i) {
+      $("pr-title").textContent = NAMES[i];
+      $("pr-mb").hidden = i !== 0; $("pr-col").hidden = i === 0; $("n-pratiche").hidden = i !== 0;
+      if (i) $("pr-col-t").textContent = "Nessuna pratica di " + NAMES[i] + ".";
+      Array.prototype.forEach.call(menu.querySelectorAll("button"), function (b) { b.classList.toggle("on", +b.getAttribute("data-i") === i); });
+      closeMenu();
+    }
+    btn.addEventListener("click", function () { var open = menu.hidden; menu.hidden = !open; btn.setAttribute("aria-expanded", open ? "true" : "false"); });
+    Array.prototype.forEach.call(menu.querySelectorAll("button"), function (b) { b.addEventListener("click", function () { set(+b.getAttribute("data-i")); window.scrollTo(0, 0); }); });
+    document.addEventListener("click", function (e) { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) closeMenu(); });
+    window.__prReset = function () { set(0); };
+    set(0);
+  })();
   TABS.forEach(function (t) { var tb = $("tab-" + t); if (tb) tb.addEventListener("click", function () { showTab(t); }); });
   $("open-calc").addEventListener("click", function () { showTab("calcolatore"); });
   Array.prototype.forEach.call(document.querySelectorAll(".tile[data-tab]"), function (t) {
