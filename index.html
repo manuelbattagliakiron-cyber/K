@@ -246,6 +246,10 @@ h1 { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: .007em
 .tile.three.prog .pair { gap: 4px; }
 .tile.three.prog .ts { white-space: normal; line-height: 1.15; }
 .tiles.one { grid-template-columns: minmax(0, 1fr); }
+.tile.mg .pair { gap: 4px; justify-content: space-between; }
+.tile.mg .tn { font-size: 18px; white-space: nowrap; }
+.tile.mg .ts { white-space: normal; line-height: 1.15; font-size: 9.5px; }
+.tile.mg .stat { flex: 1 1 0; }
 .tile.obbig .pair { gap: 12px; justify-content: space-between; }
 .tile.obbig .tn { font-size: 17px; white-space: nowrap; }
 .tile.obbig .stat { min-width: 0; }
@@ -366,52 +370,37 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     </div>
     <div class="section-title" id="mese-title" style="margin-top:0;font-size:11px;padding:4px 4px 4px;text-align:right">Mese in corso</div>
     <div class="tiles">
-      <div class="tile three prog">
+      <button type="button" class="tile three mg" data-tab="contatti" style="grid-column:1/-1">
         <span class="tl">Contatti</span>
         <span class="pair">
-          <span class="stat"><span class="tn" id="ob-cont-g">1.600</span><span class="ts">Obiettivo</span></span>
+          <span class="stat" data-goalopen><span class="tn" id="ob-cont-g">0</span><span class="ts">Obiettivo</span></span>
           <span class="stat" hidden><span class="tn" id="ob-cont-a">0</span><span class="ts">Attuale</span></span>
-          <span class="stat"><span class="tn" id="pg-cons">—</span><span class="ts">Consulenze / Contatti</span></span>
-        </span>
-      </div>
-      <button type="button" class="tile three" data-tab="contatti">
-        <span class="tl">Contatti</span>
-        <span class="pair">
           <span class="stat"><span class="tn" id="tot-contatti">0</span><span class="ts">Totale</span></span>
           <span class="stat"><span class="tn" id="m-contatti">0</span><span class="ts">Mese</span></span>
           <span class="stat"><span class="tn" id="sc-contatti">0</span><span class="ts">Scad.</span></span>
+          <span class="stat"><span class="tn" id="pg-cons">—</span><span class="ts">Consulenze / Contatti</span></span>
         </span>
       </button>
-      <div class="tile three prog">
+      <button type="button" class="tile three mg" data-tab="consulenze" style="grid-column:1/-1">
         <span class="tl">Consulenze</span>
         <span class="pair">
-          <span class="stat"><span class="tn" id="ob-cons-g">160</span><span class="ts">Obiettivo</span></span>
+          <span class="stat" data-goalopen><span class="tn" id="ob-cons-g">0</span><span class="ts">Obiettivo</span></span>
           <span class="stat" hidden><span class="tn" id="ob-cons-a">0</span><span class="ts">Attuale</span></span>
-          <span class="stat"><span class="tn" id="pg-prat">—</span><span class="ts">Pratiche / Consulenze</span></span>
-        </span>
-      </div>
-      <button type="button" class="tile three" data-tab="consulenze">
-        <span class="tl">Consulenze</span>
-        <span class="pair">
           <span class="stat"><span class="tn" id="tot-consulenza">0</span><span class="ts">Totale</span></span>
           <span class="stat"><span class="tn" id="m-consulenze">0</span><span class="ts">Mese</span></span>
           <span class="stat"><span class="tn" id="sc-consulenza">0</span><span class="ts">Scad.</span></span>
+          <span class="stat"><span class="tn" id="pg-prat">—</span><span class="ts">Pratiche / Consulenze</span></span>
         </span>
       </button>
-      <div class="tile three prog">
+      <button type="button" class="tile three mg" data-tab="pratiche" style="grid-column:1/-1">
         <span class="tl">Pratiche</span>
         <span class="pair">
-          <span class="stat"><span class="tn" id="ob-prat-g">40</span><span class="ts">Obiettivo</span></span>
+          <span class="stat" data-goalopen><span class="tn" id="ob-prat-g">0</span><span class="ts">Obiettivo</span></span>
           <span class="stat" hidden><span class="tn" id="ob-prat-a">0</span><span class="ts">Attuale</span></span>
-          <span class="stat"><span class="tn" id="pg-cross">—</span><span class="ts">Cross Selling / Pratiche</span></span>
-        </span>
-      </div>
-      <button type="button" class="tile three" data-tab="pratiche">
-        <span class="tl">Pratiche</span>
-        <span class="pair">
           <span class="stat"><span class="tn" id="tot-pratiche">0</span><span class="ts">Totale</span></span>
           <span class="stat"><span class="tn" id="m-pratiche">0</span><span class="ts">Mese</span></span>
           <span class="stat"><span class="tn" id="sc-pratiche">0</span><span class="ts">Scad.</span></span>
+          <span class="stat"><span class="tn" id="pg-cross">—</span><span class="ts">Cross Selling / Pratiche</span></span>
         </span>
       </button>
       <button type="button" class="tile three" style="grid-column:1/-1" data-tab="crosselling">
@@ -437,6 +426,14 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
           <span class="stat"><span class="tn" id="og-pay">150.000 €</span><span class="ts">Obiettivo</span></span>
           <span class="stat"><span class="tn" id="pr-pay">0 €</span><span class="ts">Contabilizzato</span></span>
           <span class="stat"><span class="tn" id="pw-pay">0 €</span><span class="ts">In portafoglio</span></span>
+        </span>
+      </div>
+      <div class="tile obbig" id="ob-payu" data-goal="150000" style="grid-column:1/-1">
+        <span class="tl">Pay In Ufficio</span>
+        <span class="pair">
+          <span class="stat"><span class="tn" id="og-payu">150.000 €</span><span class="ts">Obiettivo</span></span>
+          <span class="stat"><span class="tn" id="pr-payu">0 €</span><span class="ts">Contabilizzato</span></span>
+          <span class="stat"><span class="tn" id="pw-payu">0 €</span><span class="ts">In portafoglio</span></span>
         </span>
       </div>
     </div>
@@ -474,7 +471,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     <button type="button" class="convert" id="sy-in">Accedi e sincronizza</button>
     <button type="button" class="convert back" id="sy-now">Sincronizza ora</button>
     <button type="button" class="convert back" id="sy-out">Esci</button>
-    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 41</div>
+    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 42</div>
   </div>
   <div id="view-scan" hidden>
     <div class="bar"></div>
@@ -507,6 +504,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       <label class="field"><span>Pratiche</span><input id="gi-prat" type="text" inputmode="numeric" autocomplete="off"></label>
       <label class="field"><span>Erogato mutui (€)</span><input id="gi-mut" type="text" inputmode="numeric" autocomplete="off"></label>
       <label class="field"><span>Pay In (€)</span><input id="gi-pay" type="text" inputmode="numeric" autocomplete="off"></label>
+      <label class="field"><span>Pay In Ufficio (€)</span><input id="gi-payu" type="text" inputmode="numeric" autocomplete="off"></label>
       <div class="goal-btns"><button type="button" class="sc-b" id="gi-def">Predefiniti</button><span style="flex:1"></span><button type="button" class="sc-b" id="gi-x">Annulla</button><button type="button" class="sc-b sc-bp" id="gi-ok">Salva</button></div>
     </div>
   </div>
@@ -950,7 +948,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   }
 
   function eur(n) { return fmtMigliaia(n.toFixed(2).replace(".", ",")).replace(/,00$/, "") + " \u20ac"; }
-  var GDEF = { cont: 1600, cons: 160, prat: 40, mut: 3000000, pay: 150000 }, GOALS = Object.assign({}, GDEF), GU = 0;
+  var GDEF = { cont: 1600, cons: 160, prat: 40, mut: 3000000, pay: 150000, payu: 150000 }, GOALS = Object.assign({}, GDEF), GU = 0;
   try { var gs = JSON.parse(localStorage.getItem("k-goals") || "null"); if (gs && gs.v) { GOALS = Object.assign({}, GDEF, gs.v); GU = gs._u || 0; } } catch (e) {}
   function gfmt(n) { return fmtMigliaia(String(Math.round(n))); }
   function bar(el, v, goal) {
@@ -964,7 +962,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       g.textContent = gfmt(GOALS[x[0]]);
       bar(g.closest(".tile"), parseFloat($(x[1]).textContent) || 0, GOALS[x[0]]);
     });
-    $("og-mut").textContent = gfmt(GOALS.mut) + " \u20ac"; $("og-pay").textContent = gfmt(GOALS.pay) + " \u20ac";
+    $("og-mut").textContent = gfmt(GOALS.mut) + " \u20ac"; $("og-pay").textContent = gfmt(GOALS.pay) + " \u20ac"; $("og-payu").textContent = gfmt(GOALS.payu) + " \u20ac";
   }
   window.__KG = {
     get: function () { return { v: GOALS, _u: GU }; },
@@ -1000,6 +998,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       $("pr-" + k).textContent = eur(t[k]); $("pw-" + k).textContent = eur(w[k]);
       bar($("ob-" + k), t[k], GOALS[k]);
     });
+    bar($("ob-payu"), 0, GOALS.payu);   /* Pay In Ufficio: contatori a 0 per ora */
   }
   var MESI_IT = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
   var mesiOpen = {};
@@ -2151,7 +2150,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
 
   /* Modifica obiettivi */
   (function () {
-    var K = [["cont", "gi-cont"], ["cons", "gi-cons"], ["prat", "gi-prat"], ["mut", "gi-mut"], ["pay", "gi-pay"]];
+    var K = [["cont", "gi-cont"], ["cons", "gi-cons"], ["prat", "gi-prat"], ["mut", "gi-mut"], ["pay", "gi-pay"], ["payu", "gi-payu"]];
     function fill(o) { K.forEach(function (k) { $(k[1]).value = gfmt(o[k[0]]); }); }
     function open() { fill(window.__KG.get().v); $("goal-sh").hidden = false; }
     K.forEach(function (k) {
@@ -2159,7 +2158,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       $(k[1]).addEventListener("focus", function () { var e = this; setTimeout(function () { try { e.select(); } catch (x) {} }, 0); });
     });
     $("open-goals").addEventListener("click", open);
-    Array.prototype.forEach.call(document.querySelectorAll(".tile.prog, #ob-mut, #ob-pay"), function (t) { t.addEventListener("click", open); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-goalopen], #ob-mut, #ob-pay, #ob-payu"), function (t) { t.addEventListener("click", function (e) { e.stopPropagation(); open(); }); });
     $("gi-x").addEventListener("click", function () { $("goal-sh").hidden = true; });
     $("gi-def").addEventListener("click", function () { fill(GDEF); });
     $("gi-ok").addEventListener("click", function () {
