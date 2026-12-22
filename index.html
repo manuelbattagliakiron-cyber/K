@@ -377,7 +377,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
 <div class="app">
   <div id="view-dashboard" hidden>
     <div class="bar"></div>
-    <div class="h1row"><h1>Dashboard</h1>
+    <div class="h1row"><h1>Dashboard<span class="h1n" id="k-ver-h" style="font-size:12px;font-weight:500;margin-left:8px">VK 51</span></h1>
       <span style="display:flex;gap:8px"><button type="button" class="calcbtn" id="open-goals" aria-label="Obiettivi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg></button><button type="button" class="calcbtn" id="open-scan" aria-label="Scansione"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg></button><button type="button" class="calcbtn" id="open-report" aria-label="Report"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 17v-3M12 17v-5M15 17v-2"/></svg></button><button type="button" class="calcbtn" id="open-calc" aria-label="Calcolatore"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01" stroke-width="2.4"/></svg></button></span>
     </div>
     <div class="section-title" id="mese-title" style="margin-top:0;font-size:11px;padding:4px 4px 4px;text-align:right">Mese in corso</div>
@@ -483,7 +483,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     <button type="button" class="convert" id="sy-in">Accedi e sincronizza</button>
     <button type="button" class="convert back" id="sy-now">Sincronizza ora</button>
     <button type="button" class="convert back" id="sy-out">Esci</button>
-    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 49</div>
+    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 51</div>
   </div>
   <div id="view-scan" hidden>
     <div class="bar"></div>
@@ -1868,8 +1868,8 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   var collabMode = null;   /* nome del collaboratore quando si crea/modifica una sua pratica */
   function openSheet(c, collabName) {
     collabMode = c ? (c.collab || null) : (collabName || null);
-    Array.prototype.forEach.call(["telefono", "provToggle", "data"], function (id) { var g = $(id).closest(".group"); if (g) g.hidden = !!collabMode; });
-    $("hint").textContent = collabMode ? "Inserisci cognome e nome." : "Tutti i campi sono obbligatori. Per la provenienza basta una voce del menu o il testo manuale.";
+    Array.prototype.forEach.call(["telefono", "data"], function (id) { var g = $(id).closest(".group"); if (g) g.hidden = !!collabMode; });
+    $("hint").textContent = collabMode ? "Inserisci cognome e nome. La provenienza è facoltativa." : "Tutti i campi sono obbligatori. Per la provenienza basta una voce del menu o il testo manuale.";
     editingId = c ? c.id : null;
     $("sheet-title").textContent = c ? "Modifica contatto" : (collabMode ? "Nuova pratica \u00b7 " + collabMode : "Nuovo contatto");
     $("cognome").value = c ? c.cognome || "" : "";
@@ -1904,8 +1904,8 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     if (collabMode) {
       var cn = collabMode, cg = $("cognome").value.trim(), nm = $("nome").value.trim(); if (!cg || !nm) return;
       var j = contacts.findIndex(function (x) { return x.id === editingId; }), t0 = oggi(), nc;
-      if (j >= 0) { nc = Object.assign({}, contacts[j], { cognome: cg, nome: nm }); contacts[j] = nc; }
-      else { nc = { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), cognome: cg, nome: nm, telefono: "", provenienza: [], altro: "", dataInserimento: t0, dataConsulenza: t0, dataPratiche: t0, sezione: "pratiche", collab: cn }; contacts.push(nc); }
+      if (j >= 0) { nc = Object.assign({}, contacts[j], { cognome: cg, nome: nm, provenienza: selezione.slice(), altro: $("altro").value.trim() }); contacts[j] = nc; }
+      else { nc = { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), cognome: cg, nome: nm, telefono: "", provenienza: selezione.slice(), altro: $("altro").value.trim(), dataInserimento: t0, dataConsulenza: t0, dataPratiche: t0, sezione: "pratiche", collab: cn }; contacts.push(nc); }
       store.save(nc); var isNew = j < 0; closeSheet(); render();
       if (isNew) openDetail(nc); else if (detailId === nc.id) openDetail(nc);
       return;
