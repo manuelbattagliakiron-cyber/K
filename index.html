@@ -284,6 +284,7 @@ h1 { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: .007em
 .prow + .prow::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--separator); }
 .prow:active { background: var(--fill); }
 .prow .pd { color: var(--label-2); font-variant-numeric: tabular-nums; }
+.prow .pr { flex: 1; text-align: right; color: var(--label); font-variant-numeric: tabular-nums; }
 .prow .pd.scaduto { color: var(--destructive); font-weight: 600; }
 .prow .pd.oggi { color: var(--warn); font-weight: 600; }
 .tool { flex: 1; height: 48px; color: var(--accent); display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -482,7 +483,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     <button type="button" class="convert" id="sy-in">Accedi e sincronizza</button>
     <button type="button" class="convert back" id="sy-now">Sincronizza ora</button>
     <button type="button" class="convert back" id="sy-out">Esci</button>
-    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 46</div>
+    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 48</div>
   </div>
   <div id="view-scan" hidden>
     <div class="bar"></div>
@@ -566,8 +567,8 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     <div id="list2"></div>
   </div>
   <div id="view-pratiche" hidden>
-    <div class="bar"></div>
-    <h1><button type="button" id="pr-sel" class="h1btn" aria-haspopup="true" aria-expanded="false"><span id="pr-title">Pratiche MB</span><span class="chev" aria-hidden="true">&#9662;</span></button><span class="h1n" id="n-pratiche"></span></h1>
+    <div class="bar"><button class="add" id="pr-plus" aria-label="Nuova pratica" hidden>+</button></div>
+    <h1><button type="button" id="pr-sel" class="h1btn" aria-haspopup="true" aria-expanded="false"><span id="pr-title">Pratiche MB</span><span class="chev" aria-hidden="true">&#9662;</span></button><span class="h1n" id="n-pratiche"></span><span class="h1n" id="n-col" hidden></span></h1>
     <div id="pr-menu" hidden></div>
     <div id="pr-mb">
       <div class="search">
@@ -577,8 +578,12 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       <div id="list3"></div>
     </div>
     <div id="pr-col" hidden>
-      <div class="empty" id="pr-col-t">Nessuna pratica.</div>
-      <button type="button" class="convert back" id="pr-ren">Rinomina</button>
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5 14 14"/></svg>
+        <input id="q-col" type="search" placeholder="Cerca" aria-label="Cerca pratiche" autocomplete="off">
+      </div>
+      <div id="list-col"></div>
+      <button type="button" class="convert back" id="pr-ren" style="margin-top:24px">Rinomina</button>
       <button type="button" class="convert back" id="pr-del" style="margin-top:8px;color:#ff3b30">Elimina collaboratore</button>
     </div>
   </div>
@@ -790,8 +795,9 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     </div>
     <div class="group" style="margin-top:16px">
       <label class="field dt" for="r-data"><span>Data scadenza</span><input id="r-data" type="date"></label>
+      <label class="field tx" for="r-rata"><span>Rata (€)</span><input id="r-rata" inputmode="decimal" placeholder="€" autocomplete="off"></label>
     </div>
-    <p class="hint">Scegli il tipo di scadenza e la data.</p>
+    <p class="hint">Scegli il tipo di scadenza, la data e, se vuoi, l’importo della rata.</p>
     <button class="danger" id="r-del" hidden>Elimina promemoria</button>
   </div>
 </div>
@@ -928,6 +934,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     });
   }
   var store = null;       // { save(c), remove(id) }
+  function ownC() { return contacts.filter(function (c) { return !c.collab; }); }   /* le pratiche dei collaboratori non entrano nei conteggi */
   var $ = function (id) { return document.getElementById(id); };
 
   function initials() { return ""; }
@@ -994,6 +1001,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     }
   };
   function updProgressi() {
+    var contacts = ownC();
     var z = function () { return { pay: 0, mut: 0, pol: 0, pp: 0, cqs: 0 }; };
     var t = z(), w = z();   // t = contabilizzato (Cross Selling), w = in portafoglio (Pratiche)
     var num = function (v) { var n = parseFloat(String(v || "").replace(/\./g, "").replace(",", ".")); return isFinite(n) ? n : 0; };
@@ -1023,6 +1031,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   var MESI_IT = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
   var mesiOpen = {};
   function renderMesi() {
+    var contacts = ownC();
     var M = {};
     var add = function (d, k) { var m = (d || "").slice(0, 4); if (!m) return; (M[m] = M[m] || { c: 0, cs: 0, p: 0, x: 0 })[k]++; };
     contacts.forEach(function (c) {
@@ -1060,6 +1069,8 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   }
   function render() {
     updProgressi(); renderMesi();
+    try { if (window.__prRender) window.__prRender(); } catch (e) {}
+    var contacts = ownC();
     var q = $("q").value.trim().toLocaleLowerCase("it");
     var sezContatti = contacts.filter(function (c) { return !c.sezione; });
     var nTot = { contatti: sezContatti.length, consulenza: 0, pratiche: 0, crosselling: 0 };
@@ -1592,7 +1603,8 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       var t = document.createElement("b"); t.textContent = p.tipo;
       var d = document.createElement("span"); d.className = "pd" + (p.data < t0 ? " scaduto" : p.data === t0 ? " oggi" : "");
       d.textContent = fmtData(p.data);
-      b.appendChild(t); b.appendChild(d);
+      var rt = document.createElement("span"); rt.className = "pr"; rt.textContent = parseNum(p.rata) > 0 ? eur(parseNum(p.rata)) : "";
+      b.appendChild(t); b.appendChild(rt); b.appendChild(d);
       b.addEventListener("click", function () { openProm(p); });
       g.appendChild(b);
     });
@@ -1609,6 +1621,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     promId = p ? p.id : null;
     $("r-title").textContent = p ? "Modifica promemoria" : "Nuovo promemoria";
     $("r-data").value = p ? p.data : "";
+    $("r-rata").value = p && p.rata ? fmtMigliaia(p.rata) : "";
     $("r-del").hidden = !p;
     setTipo(p ? p.tipo : "");
     $("scrim10").classList.add("open");
@@ -1616,7 +1629,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
   function closeProm() { $("scrim10").classList.remove("open"); promId = null; }
   function saveProm() {
     var c = curDetail(); if (!c || $("r-save").disabled) return;
-    var o = { id: promId || "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tipo: promTipo, data: $("r-data").value };
+    var o = { id: promId || "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tipo: promTipo, data: $("r-data").value, rata: fmtMigliaia($("r-rata").value) };
     var arr = (c.promemoria || []).slice();
     var i = arr.findIndex(function (x) { return x.id === o.id; });
     if (i >= 0) arr[i] = o; else arr.push(o);
@@ -1815,7 +1828,8 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     var nx = NEXT[c.sezione || ""];
     $("d-convert").hidden = !nx;
     if (nx) $("d-convert").textContent = nx[1];
-    $("d-back").hidden = !c.sezione;
+    $("d-back").hidden = !c.sezione || !!c.collab;
+    if (c.collab) $("d-convert").hidden = true;
     $("d-dati").hidden = !!c.sezione;
     $("d-vis").hidden = !c.sezione;
     $("c-status").textContent = "";
@@ -1837,9 +1851,13 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     render();
   }
 
-  function openSheet(c) {
+  var collabMode = null;   /* nome del collaboratore quando si crea/modifica una sua pratica */
+  function openSheet(c, collabName) {
+    collabMode = c ? (c.collab || null) : (collabName || null);
+    Array.prototype.forEach.call(["telefono", "provToggle", "data"], function (id) { var g = $(id).closest(".group"); if (g) g.hidden = !!collabMode; });
+    $("hint").textContent = collabMode ? "Inserisci cognome e nome." : "Tutti i campi sono obbligatori. Per la provenienza basta una voce del menu o il testo manuale.";
     editingId = c ? c.id : null;
-    $("sheet-title").textContent = c ? "Modifica contatto" : "Nuovo contatto";
+    $("sheet-title").textContent = c ? "Modifica contatto" : (collabMode ? "Nuova pratica \u00b7 " + collabMode : "Nuovo contatto");
     $("cognome").value = c ? c.cognome || "" : "";
     $("nome").value = c ? c.nome || "" : "";
     $("telefono").value = c ? c.telefono || "" : "";
@@ -1859,8 +1877,9 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     $("scrim").classList.add("open");
     setTimeout(function () { $("cognome").focus(); }, 50);
   }
-  function closeSheet() { $("scrim").classList.remove("open"); editingId = null; }
+  function closeSheet() { $("scrim").classList.remove("open"); editingId = null; collabMode = null; }
   function validate() {
+    if (collabMode) { $("save").disabled = !($("cognome").value.trim() && $("nome").value.trim()); return; }
     $("save").disabled = !completo({
       cognome: $("cognome").value.trim(), nome: $("nome").value.trim(),
       telefono: $("telefono").value.trim(), provenienza: selezione, altro: $("altro").value.trim(),
@@ -1868,6 +1887,15 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     });
   }
   function persist() {
+    if (collabMode) {
+      var cn = collabMode, cg = $("cognome").value.trim(), nm = $("nome").value.trim(); if (!cg || !nm) return;
+      var j = contacts.findIndex(function (x) { return x.id === editingId; }), t0 = oggi(), nc;
+      if (j >= 0) { nc = Object.assign({}, contacts[j], { cognome: cg, nome: nm }); contacts[j] = nc; }
+      else { nc = { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), cognome: cg, nome: nm, telefono: "", provenienza: [], altro: "", dataInserimento: t0, dataConsulenza: t0, dataPratiche: t0, sezione: "pratiche", collab: cn }; contacts.push(nc); }
+      store.save(nc); var isNew = j < 0; closeSheet(); render();
+      if (isNew) openDetail(nc); else if (detailId === nc.id) openDetail(nc);
+      return;
+    }
     var c = {
       id: editingId || "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
       cognome: $("cognome").value.trim(),
@@ -2023,14 +2051,25 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     var DEFC = ["Stefano", "Livia", "Christian"], btn = $("pr-sel"), menu = $("pr-menu"), cur = "MB", sig = null;
     function list() { var c = null; try { c = window.__KG.get().v.collab; } catch (e) {} return Array.isArray(c) ? c : DEFC; }
     function save(arr) { window.__KG.set({ v: Object.assign({}, window.__KG.get().v, { collab: arr }) }); }
+    function renderCol() {
+      var n = $("n-col"); if (cur === "MB") { n.hidden = true; return; }
+      var qs = $("q-col").value.trim().toLocaleLowerCase("it");
+      var all = contacts.filter(function (c) { return c.collab === cur; });
+      var arr = all.filter(function (c) { return matches(c, qs); }).sort(function (a, b) { return sortKey(a).localeCompare(sortKey(b), "it"); });
+      arr = arr.map(function (c, i) { return [c, i]; }).sort(function (a, b) { return BD_ORD.indexOf(bdColor(a[0])) - BD_ORD.indexOf(bdColor(b[0])) || a[1] - b[1]; }).map(function (x) { return x[0]; });
+      n.hidden = false; n.textContent = all.length.toLocaleString("it-IT");
+      var h = $("list-col"); h.textContent = "";
+      if (arr.length) fillList(h, arr, true);
+      else { var ee = document.createElement("div"); ee.className = "empty"; ee.textContent = qs ? "Nessun risultato" : "Nessuna pratica di " + cur + "."; h.appendChild(ee); }
+    }
     function closeMenu() { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
     function mark() { Array.prototype.forEach.call(menu.querySelectorAll("button[data-v]"), function (b) { b.classList.toggle("on", b.getAttribute("data-v") === cur); }); }
     function show(name) {
       cur = name; var mb = name === "MB";
       $("pr-title").textContent = mb ? "Pratiche MB" : name;
-      $("pr-mb").hidden = !mb; $("pr-col").hidden = mb; $("n-pratiche").hidden = !mb;
-      if (!mb) $("pr-col-t").textContent = "Nessuna pratica di " + name + ".";
-      mark(); closeMenu();
+      $("pr-mb").hidden = !mb; $("pr-col").hidden = mb; $("n-pratiche").hidden = !mb; $("pr-plus").hidden = mb;
+      if (!mb) $("q-col").value = "";
+      mark(); closeMenu(); renderCol();
     }
     function form(row) {
       var f = document.createElement("div"); f.className = "prnew";
@@ -2068,13 +2107,21 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       var L = list(), low = n.toLocaleLowerCase("it"), dup = low === "pratiche mb";
       L.forEach(function (x) { if (x !== old && x.toLocaleLowerCase("it") === low) dup = true; });
       if (dup) { toast("Esiste già un nome uguale"); return; }
+      contacts.forEach(function (c) { if (c.collab === old) { c.collab = n; store.save(c); } });
       save(L.map(function (x) { return x === old ? n : x; })); build(true); show(n);
     });
     $("pr-del").addEventListener("click", function () {
       var old = cur; if (old === "MB") return;
-      if (!confirm("Eliminare «" + old + "» e la sua pagina?")) return;
-      save(list().filter(function (x) { return x !== old; })); build(true); show("MB"); window.scrollTo(0, 0);
+      var mine = contacts.filter(function (c) { return c.collab === old; });
+      if (!confirm("Eliminare «" + old + "» e la sua pagina" + (mine.length ? " con le sue " + mine.length + " pratiche" : "") + "?")) return;
+      if (mine.length && !confirm("Ultima conferma: le " + mine.length + " pratiche di " + old + " verranno cancellate.")) return;
+      mine.forEach(function (c) { store.remove(c.id); });
+      contacts = contacts.filter(function (c) { return c.collab !== old; });
+      save(list().filter(function (x) { return x !== old; })); build(true); show("MB"); window.scrollTo(0, 0); render();
     });
+    $("pr-plus").addEventListener("click", function () { if (cur !== "MB") openSheet(null, cur); });
+    $("q-col").addEventListener("input", renderCol);
+    window.__prRender = renderCol;
     window.__prReset = function () { show("MB"); };
     window.__prRefresh = function () { if (menu.hidden) build(false); };
     build(true); show("MB");
@@ -2491,7 +2538,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     var SZ = { "": "Contatto", consulenza: "Consulenza", pratiche: "Pratica", crosselling: "Cross Selling" };
     function build() {
       var a = $("rp-da").value || "0000-00-00", b = $("rp-a").value || "9999-99-99";
-      var n = { c: 0, cs: 0, p: 0, x: 0, pres: 0, del: 0, per: 0, atto: 0 }, imp = 0, erog = 0, pay = { pi_med: 0, pi_ret: 0, pi_pol: 0, pi_pp: 0, pi_cqs: 0 };
+      var n = { c: 0, cs: 0, p: 0, x: 0, pres: 0, del: 0, per: 0, atto: 0 }, imp = 0, erog = 0, pay = { pi_med: 0, pi_ret: 0, pi_pol: 0, pi_pp: 0, pi_cqs: 0 }, contacts = ownC();
       rows = [];
       contacts.forEach(function (c) {
         var ck = c.checklist || {}, hit = false;
@@ -2737,6 +2784,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     store.save(c); closeDetail(); render();
   });
   $("r-add").addEventListener("click", function () { openProm(null); });
+  $("r-rata").addEventListener("input", function () { var i = $("r-rata"), f = fmtMigliaia(i.value); if (f !== i.value) { i.value = f; try { i.setSelectionRange(f.length, f.length); } catch (e) {} } });
   $("r-cancel").addEventListener("click", closeProm);
   $("r-save").addEventListener("click", saveProm);
   $("r-del").addEventListener("click", delProm);
