@@ -483,7 +483,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     <button type="button" class="convert" id="sy-in">Accedi e sincronizza</button>
     <button type="button" class="convert back" id="sy-now">Sincronizza ora</button>
     <button type="button" class="convert back" id="sy-out">Esci</button>
-    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 48</div>
+    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 49</div>
   </div>
   <div id="view-scan" hidden>
     <div class="bar"></div>
@@ -934,6 +934,12 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     });
   }
   var store = null;       // { save(c), remove(id) }
+  function colC() { return contacts.filter(function (c) { return !!c.collab; }); }
+  function chkDone(c) {   /* checklist completata fino in fondo */
+    if (typeof CHECK === "undefined" || !CHECK) return false;
+    var st = c.checklist || {}, DK = { pres: "presData", del: "delData", per: "perData", x17: "attoData" };
+    return CHECK.every(function (it) { return !!st[it[0]] && !(DK[it[0]] && !st[DK[it[0]]]); });
+  }
   function ownC() { return contacts.filter(function (c) { return !c.collab; }); }   /* le pratiche dei collaboratori non entrano nei conteggi */
   var $ = function (id) { return document.getElementById(id); };
 
@@ -1001,6 +1007,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     }
   };
   function updProgressi() {
+    var cols = colC();
     var contacts = ownC();
     var z = function () { return { pay: 0, mut: 0, pol: 0, pp: 0, cqs: 0 }; };
     var t = z(), w = z();   // t = contabilizzato (Cross Selling), w = in portafoglio (Pratiche)
@@ -1026,7 +1033,14 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       $("pr-" + k).textContent = eur(t[k]); $("pw-" + k).textContent = eur(w[k]);
       bar($("ob-" + k), t[k], GOALS[k]);
     });
-    bar($("ob-payu"), 0, GOALS.payu);   /* Pay In Ufficio: contatori a 0 per ora */
+    /* Pay In Ufficio: somma dei "Totale Pay In" delle pratiche dei collaboratori; checklist completa = contabilizzato, altrimenti in portafoglio */
+    var pu = 0, pw = 0;
+    cols.forEach(function (c) {
+      var m = c.mutuo || {}, v = num(m.pi_med) + num(m.pi_ret) + num(m.pi_pol) + num(m.pi_pp) + num(m.pi_cqs);
+      if (chkDone(c)) pu += v; else pw += v;
+    });
+    $("pr-payu").textContent = eur(pu); $("pw-payu").textContent = eur(pw);
+    bar($("ob-payu"), pu, GOALS.payu);
   }
   var MESI_IT = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
   var mesiOpen = {};
