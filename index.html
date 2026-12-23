@@ -382,7 +382,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
 <div class="app">
   <div id="view-dashboard" hidden>
     <div class="bar"></div>
-    <div class="h1row"><h1>Dashboard<span class="h1n" id="k-ver-h" style="font-size:12px;font-weight:500;margin-left:8px">VK 55</span></h1>
+    <div class="h1row"><h1>Dashboard<span class="h1n" id="k-ver-h" style="font-size:12px;font-weight:500;margin-left:8px">VK 56</span></h1>
       <span style="display:flex;gap:8px"><button type="button" class="calcbtn" id="open-docs" aria-label="Documenti necessari"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l1.4 1.4L8 5.3M4 12.5l1.4 1.4L8 11.3M4 18.5l1.4 1.4L8 17.3"/><path d="M12 6.7h8M12 12.7h8M12 18.7h8"/></svg></button><button type="button" class="calcbtn" id="open-scan" aria-label="Scansione"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg></button><button type="button" class="calcbtn" id="open-report" aria-label="Report"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 17v-3M12 17v-5M15 17v-2"/></svg></button><button type="button" class="calcbtn" id="open-calc" aria-label="Calcolatore"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01" stroke-width="2.4"/></svg></button></span>
     </div>
     <div class="section-title" id="mese-title" style="margin-top:0;font-size:11px;padding:4px 4px 4px;text-align:right">Mese in corso</div>
@@ -488,7 +488,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     <button type="button" class="convert" id="sy-in">Accedi e sincronizza</button>
     <button type="button" class="convert back" id="sy-now">Sincronizza ora</button>
     <button type="button" class="convert back" id="sy-out">Esci</button>
-    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 55</div>
+    <div style="text-align:center;color:var(--label-2);font-size:12px;margin:18px 0 6px" id="k-ver">Versione K 56</div>
   </div>
   <div id="view-docs" hidden>
     <div class="bar"></div>
@@ -945,6 +945,16 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     });
   }
   var store = null;       // { save(c), remove(id) }
+  /* Scrittura sul dispositivo: se la memoria e' piena avvisa (prima falliva in silenzio). I caratteri speciali sono scritti come \\uXXXX: occupano meno su iPhone */
+  function saveLocal(arr) {
+    try { localStorage.setItem("contatti-v1", JSON.stringify(arr).replace(/[\u0100-\uffff]/g, function (ch) { return "\\u" + ("000" + ch.charCodeAt(0).toString(16)).slice(-4); })); return true; }
+    catch (e) { alert("Attenzione: memoria di K piena, l'ultima modifica NON \u00e8 stata salvata su questo dispositivo. Esporta subito un backup da Report."); return false; }
+  }
+  /* Modifiche e cancellazioni non ancora arrivate sul cloud (anche fatte senza rete) */
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
+  function lsSet(k, o) { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
+  function noteMod(arr) { var d = lsGet("k-dirty"), x = lsGet("k-del"), ch = false; arr.forEach(function (c) { if (!c || !c.id) return; d[c.id] = c._u || Date.now(); if (x[c.id]) { delete x[c.id]; ch = true; } }); lsSet("k-dirty", d); if (ch) lsSet("k-del", x); }
+  function noteDel(ids) { var d = lsGet("k-dirty"), x = lsGet("k-del"); ids.forEach(function (id) { delete d[id]; x[id] = Date.now(); }); lsSet("k-dirty", d); lsSet("k-del", x); }
   function colC() { return contacts.filter(function (c) { return !!c.collab; }); }
   function chkDone(c) {   /* checklist completata fino in fondo */
     if (typeof CHECK === "undefined" || !CHECK) return false;
@@ -1318,11 +1328,14 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     return new Promise(function (resolve, reject) {
       if (window.pdfjsLib) { pdfLib = window.pdfjsLib; return resolve(pdfLib); }
       var sc = document.createElement("script");
+      var WK = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      sc.crossOrigin = "anonymous";
       sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
       sc.onload = function () {
-        pdfLib = window.pdfjsLib;
-        pdfLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-        resolve(pdfLib);
+        /* il worker passa dalla pagina, cosi' senza rete arriva dalla copia salvata */
+        fetch(WK).then(function (r) { if (!r.ok) throw new Error("worker"); return r.blob(); }).then(function (b) { return URL.createObjectURL(new Blob([b], { type: "text/javascript" })); }).catch(function () { return WK; }).then(function (u) {
+          pdfLib = window.pdfjsLib; pdfLib.GlobalWorkerOptions.workerSrc = u; resolve(pdfLib);
+        });
       };
       sc.onerror = function () { reject(new Error("pdfjs")); };
       document.head.appendChild(sc);
@@ -2282,6 +2295,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
       var viaReset = false;
       try { if (window.__KS && window.__KS.resetAll) viaReset = window.__KS.resetAll(); } catch (e) {}
       window.__K.replace([]);
+      if (viaReset) lsSet("k-dirty", {}); else noteDel(ids);
       if (window.__KS && !viaReset) ids.forEach(function (id) { try { window.__KS.remove(id); } catch (e) {} });
       toast("Eliminati " + n + " contatti");
     });
@@ -2298,6 +2312,7 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
         var now = Date.now(); r.out.forEach(function (c, i) { c._u = now + i; contacts.push(c); });
         window.__K.replace(contacts);
         var all = r.out.concat(r.upd);
+        noteMod(all);
         if (window.__KS) { try { if (window.__KS.saveMany) window.__KS.saveMany(all); else all.forEach(function (c) { window.__KS.save(c); }); } catch (e) {} }
         toast("Importati " + r.out.length + " · date aggiornate " + r.upd.length);
       }).catch(function () { toast("File non leggibile: usa un Excel (.xlsx) con le colonne COGNOME, NOME, CELL"); });
@@ -2712,28 +2727,44 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
     function b64(buf) { var u = new Uint8Array(buf), out = "", i; for (i = 0; i < u.length; i += 8192) out += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(out); }
     function unb64(t) { var bin = atob(t), u = new Uint8Array(bin.length), k; for (k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k); return u.buffer; }
     $("bk-export").addEventListener("click", function () {
-      var all = window.__kfiles ? window.__kfiles.all() : Promise.resolve({});
+      var all = window.__kfiles ? window.__kfiles.all() : Promise.resolve({}), msg = "";
       all.then(function (files) {
         var f = {}; Object.keys(files).forEach(function (k) { f[k] = b64(files[k]); });
-        var data = { app: "K", v: 1, data: new Date().toISOString(), contatti: JSON.parse(localStorage.getItem("contatti-v1") || "[]"), calc: JSON.parse(localStorage.getItem("calc-v1") || "null"), file: f };
+        var na = 0, man = 0; contacts.forEach(function (c) { (c.allegati || []).forEach(function (a) { if (!a || !a.id) return; if (f[a.id]) na++; else man++; }); });
+        msg = "Backup: " + contacts.length + (contacts.length === 1 ? " contatto, " : " contatti, ") + na + (na === 1 ? " allegato" : " allegati") + (man ? " (" + man + " allegati non presenti su questo dispositivo)" : "");
+        var data = { app: "K", v: 2, data: new Date().toISOString(), contatti: contacts, calc: JSON.parse(localStorage.getItem("calc-v1") || "null"), obiettivi: window.__KG.get(), file: f };
         var d = new Date(), p = function (x) { return (x < 10 ? "0" : "") + x; };
-        var nm = "Backup-K-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".json";
-        return claude.use("downloads").then(function (dl) { return dl.save({ filename: nm, data: new Blob([JSON.stringify(data)], { type: "application/json" }) }); });
-      }).then(function () { toast("Backup salvato"); }).catch(function () { toast("Backup non riuscito."); });
+        var nm = "Backup-K-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + ".json";
+        var blob = new Blob([JSON.stringify(data)], { type: "application/json" }), fl = null;
+        var giu = function () { return claude.use("downloads").then(function (dl) { return dl.save({ filename: nm, data: blob }); }); };
+        try { fl = new File([blob], nm, { type: "application/json" }); } catch (e) {}
+        if (fl && navigator.maxTouchPoints > 0 && navigator.canShare && navigator.canShare({ files: [fl] })) return navigator.share({ files: [fl] }).catch(function (e) { if (e && e.name === "AbortError") { msg = "Backup annullato: file non salvato"; return; } return giu(); });
+        return giu();
+      }).then(function () { toast(msg); }).catch(function () { toast("Backup non riuscito."); });
     });
     $("bk-import").addEventListener("click", function () { $("bk-file").click(); });
     $("bk-file").addEventListener("change", function () {
       var f = $("bk-file").files[0]; if (!f) return;
-      if (!confirm("Importare il backup? I dati attuali verranno sostituiti.")) { $("bk-file").value = ""; return; }
+      if (!confirm("Importare il backup?\nI contatti mancanti vengono ripristinati. Quelli gi\u00e0 presenti restano nella versione pi\u00f9 recente.")) { $("bk-file").value = ""; return; }
       f.text().then(function (t) {
         var d = JSON.parse(t); if (!d || d.app !== "K" || !Array.isArray(d.contatti)) throw new Error("x");
-        localStorage.setItem("contatti-v1", JSON.stringify(d.contatti));
-        if (d.calc) localStorage.setItem("calc-v1", JSON.stringify(d.calc)); else localStorage.removeItem("calc-v1");
+        var by = {}, out = contacts.slice(), nuovi = 0, agg = 0, sync = false, mod = [], now = Date.now();
+        try { sync = !!localStorage.getItem("k-full40"); } catch (e) {}
+        contacts.forEach(function (c, i) { by[c.id] = i; });
+        d.contatti.forEach(function (c) {
+          if (!c || !c.id) return;
+          if (by[c.id] === undefined) { if (sync) { c._u = now; mod.push(c); } out.push(c); nuovi++; }   /* gia' sincronizzato: era stato cancellato, quindi vale come nuovo */
+          else if ((c._u || 0) > (contacts[by[c.id]]._u || 0)) { out[by[c.id]] = c; mod.push(c); agg++; }
+        });
+        if (!saveLocal(out)) throw new Error("pieno");
+        contacts = out;
+        if (mod.length) { var sy = lsGet("k-synced"); mod.forEach(function (c) { delete sy[c.id]; }); lsSet("k-synced", sy); noteMod(mod); }
+        if (d.calc && !localStorage.getItem("calc-v1")) localStorage.setItem("calc-v1", JSON.stringify(d.calc));
+        var g = d.obiettivi; if (g && g.v && (g._u || 0) > (window.__KG.get()._u || 0)) localStorage.setItem("k-goals", JSON.stringify(g));
         var ks = Object.keys(d.file || {}), chain = Promise.resolve();
         ks.forEach(function (k) { chain = chain.then(function () { return window.__kfiles.put(k, unb64(d.file[k])); }); });
-        return chain;
-      }).then(function () { toast("Backup importato"); setTimeout(function () { location.reload(); }, 700); })
-        .catch(function () { toast("File di backup non valido."); });
+        return chain.then(function () { toast("Backup importato: " + nuovi + " ripristinati, " + agg + " aggiornati"); setTimeout(function () { location.reload(); }, 1800); });
+      }).catch(function (e) { toast(e && e.message === "pieno" ? "Memoria piena: backup non importato." : "File di backup non valido."); });
       $("bk-file").value = "";
     });
   })();
@@ -2898,17 +2929,17 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; }
         var n = c.provenienza.map(function (p) { return MAP[p] || p; });
         if (n.join("|") !== c.provenienza.join("|")) { c.provenienza = n; c._u = Date.now(); ch = true; }
       });
-      if (ch) { try { localStorage.setItem(K, JSON.stringify(contacts)); } catch (e) {} }
+      if (ch) saveLocal(contacts);
     })();
-    function flush() { try { localStorage.setItem(K, JSON.stringify(contacts)); } catch (e) {} try { render(); } catch (e) {} }
+    function flush() { saveLocal(contacts); try { render(); } catch (e) {} }
     /* collegamento con la sincronizzazione online (se attiva) */
     window.__K = {
       contacts: function () { return contacts; },
-      replace: function (arr) { contacts = arr; try { localStorage.setItem(K, JSON.stringify(contacts)); } catch (e) {} try { render(); } catch (e) {} }
+      replace: function (arr) { contacts = arr; saveLocal(contacts); try { render(); } catch (e) {} }
     };
     return {
-      save: function (c) { if (c && typeof c === "object") c._u = Date.now(); flush(); try { if (window.__KS) window.__KS.save(c); } catch (e) {} },
-      remove: function (id) { flush(); try { if (window.__KS) window.__KS.remove(id); } catch (e) {} }
+      save: function (c) { if (c && typeof c === "object") c._u = Date.now(); noteMod([c]); flush(); try { if (window.__KS) window.__KS.save(c); } catch (e) {} },
+      remove: function (id) { noteDel([id]); flush(); try { if (window.__KS) window.__KS.remove(id); } catch (e) {} }
     };
   }
   store = localStore();
@@ -2982,7 +3013,9 @@ else {
     try { if (!localStorage.getItem("k-sy36")) { localStorage.setItem("k-sy36", "1"); localStorage.removeItem("k-synced"); } } catch (e) {}
     function synced() { try { return JSON.parse(localStorage.getItem("k-synced") || "{}"); } catch (e) { return {}; } }
     function setSynced(o) { try { localStorage.setItem("k-synced", JSON.stringify(o)); } catch (e) {} }
-    function markSynced(arr) { var s = synced(); arr.forEach(function (c) { if (c && c.id) s[c.id] = 1; }); setSynced(s); }
+    function dirty() { try { return JSON.parse(localStorage.getItem("k-dirty") || "{}") || {}; } catch (e) { return {}; } }
+    function clean(arr) { var d = dirty(), ch = false; arr.forEach(function (c) { if (c && d[c.id] !== undefined && d[c.id] <= (c._u || 0)) { delete d[c.id]; ch = true; } }); if (ch) try { localStorage.setItem("k-dirty", JSON.stringify(d)); } catch (e) {} }
+    function markSynced(arr) { var s = synced(); arr.forEach(function (c) { if (c && c.id) s[c.id] = 1; }); setSynced(s); clean(arr); }
     function msg(e) { return (e && (e.code || e.message)) || String(e); }
     /* Scrittura sul cloud: sempre via REST (il canale di scrittura del SDK su iPhone si blocca) */
     function fsv(v) {
@@ -3199,6 +3232,7 @@ else {
           else if (!l || (l._u || 0) !== (r._u || 0)) { var n = Object.assign({}, r, { id: id }); n.allegati = Array.isArray(r.allegati) ? r.allegati : []; if (l) adopt[id] = n; else add.push(n); ch = true; }
           sy[id] = 1;
         });
+        clean(Object.keys(adopt).map(function (k) { return adopt[k]; }));
         if (mx) setN("k-last", mx);
         if (dk) sendDels().catch(function () {});
         if (kill.length) enq(function () { return commit(kill.map(function (id) { return wDel(cpath(id)); })); }).catch(function () {});
@@ -3213,11 +3247,39 @@ else {
       if (!uid) return;
       sendDels().catch(function () {});
       var K = window.__K; if (!K || !getN("k-full40")) return;
+      flushMod();
       var sy = synced(), un = K.contacts().filter(function (c) { return !sy[c.id] && !(tombs[c.id] !== undefined && (c._u || 0) <= tombs[c.id]); });
       if (!un.length) return;
       var ups = un.map(strip);
       enq(function () { return commit(ups.map(function (c) { return wSet(cpath(c.id), c, true); })); }).then(function () { markSynced(ups); }).catch(function (e) { stato("Errore invio: " + msg(e)); retry(); });
     }
+    /* invia le modifiche fatte senza rete a contatti gia' presenti sul cloud: prima controllo che altrove non ci sia una versione piu' recente */
+    var fmb = false;
+    function flushMod() {
+      var d = dirty(), sy = synced(), K = window.__K;
+      var L = K.contacts().filter(function (c) { return d[c.id] !== undefined && sy[c.id]; });
+      if (!L.length || fmb) return;
+      fmb = true;
+      var g1 = F.getDocFromServer || F.getDoc, up = [], ad = {}, del = {};
+      var to = new Promise(function (r, rej) { setTimeout(function () { rej(new Error("il cloud non risponde")); }, 30000); });
+      var p = Promise.resolve();
+      L.forEach(function (c) {
+        p = p.then(function () { return Promise.race([g1(ref(c.id)), to]); }).then(function (s) {
+          if (s.exists()) { var r = s.data(); delete r._s; if ((r._u || 0) > (c._u || 0)) ad[c.id] = Object.assign({}, r, { id: c.id, allegati: Array.isArray(r.allegati) ? r.allegati : [] }); else up.push(strip(c)); return; }
+          return Promise.race([g1(F.doc(db, "utenti", uid, "cancellati", c.id)), to]).then(function (t) { if (t.exists() && +(t.data() || {}).t >= (c._u || 0)) del[c.id] = c; else up.push(strip(c)); });
+        });
+      });
+      p.then(function () {
+        var ka = Object.keys(ad), kd = Object.keys(del);
+        if (ka.length || kd.length) {
+          K.replace(K.contacts().filter(function (c) { return !(del[c.id] && (c._u || 0) <= (del[c.id]._u || 0)); }).map(function (c) { return ad[c.id] && (ad[c.id]._u || 0) > (c._u || 0) ? ad[c.id] : c; }));
+          clean(ka.map(function (k) { return ad[k]; })); clean(kd.map(function (k) { return del[k]; }));
+        }
+        if (!up.length) return;
+        return enq(function () { return commit(up.map(function (c) { return wSet(cpath(c.id), c, true); })); }).then(function () { markSynced(up); });
+      }).catch(function (e) { stato("Modifiche in attesa di invio: " + msg(e)); retry(); }).then(function () { fmb = false; });
+    }
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && uid && (Object.keys(dirty()).length || Object.keys(dels()).length)) setTimeout(flush, 1500); });
     U.onAuthStateChanged(auth, function (u) {
       if (unsub) { unsub(); unsub = null; }
       if (unsubG) { unsubG(); unsubG = null; }
@@ -3254,6 +3316,7 @@ else {
           out.push(c); up.push(c);
         });
         var sy = synced(); Object.keys(remote).forEach(function (id) { sy[id] = 1; }); setSynced(sy);
+        clean(out.filter(function (c) { return remote[c.id] && (remote[c.id]._u || 0) >= (c._u || 0); }));
         if (down || gone) K.replace(out);
         if (dk) sendDels().catch(function () {});
         var p = kill.length ? enq(function () { return commit(kill.map(function (id) { return wDel(cpath(id)); })); }).catch(function () {}) : Promise.resolve();
